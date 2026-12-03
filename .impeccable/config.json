@@ -29,6 +29,21 @@
         ],
         "createdAt": "2026-12-03T11:56:00.974Z",
         "reason": "builder judgment: the only pulsing dots (.dots) render solely while the app is actively polling the phone and auto-advance when it responds - genuinely live state, not decoration"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ui variable text\",\"segoe ui\",-apple-system,system-ui,sans-serif",
+        "createdAt": "2026-12-03T12:17:36.380Z",
+        "reason": "false positive: this is the documented stack (Segoe UI Variable Text, Segoe UI, -apple-system, system-ui) recorded in DESIGN.md; detector split the quoted family name"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "galaxy_refurb/web/index.html"
+        ],
+        "createdAt": "2026-12-03T12:17:36.392Z",
+        "reason": "false positive: the only looping translate is the indeterminate progress bar on the phone screen, shown only while firmware downloads/installs - a live progress indicator, not scrolling content"
       }
     ]
   }
