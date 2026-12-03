@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T12:16:28.020596Z",
+  "title": "Design System: Relist",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "#3d7bfd",
+        "tonalRamp": [
+          "#0e2150",
+          "#17387f",
+          "#2457c4",
+          "#3d7bfd",
+          "#5a8ffd",
+          "#86aefd",
+          "#b4cdfe",
+          "#dce8ff"
+        ]
+      },
+      "graphite-content": {
+        "role": "neutral",
+        "displayName": "Content Graphite",
+        "canonical": "#1c1c1e",
+        "tonalRamp": [
+          "#141416",
+          "#1c1c1e",
+          "#232325",
+          "#2a2a2d",
+          "#323235",
+          "#3a3a3d",
+          "#8e8e96",
+          "#ececee"
+        ]
+      },
+      "ok": {
+        "role": "state",
+        "displayName": "Pass Green",
+        "canonical": "#34c759",
+        "tonalRamp": [
+          "#06210f",
+          "#0f4a22",
+          "#1d7a37",
+          "#34c759",
+          "#5fd67f",
+          "#8be3a2",
+          "#b9efc7",
+          "#e0f8e7"
+        ]
+      },
+      "warn": {
+        "role": "state",
+        "displayName": "Hold Amber",
+        "canonical": "#ff9f0a",
+        "tonalRamp": [
+          "#2b1a00",
+          "#5c3900",
+          "#9a5f00",
+          "#ff9f0a",
+          "#ffb340",
+          "#ffc874",
+          "#ffdeac",
+          "#fff0d9"
+        ]
+      },
+      "bad": {
+        "role": "state",
+        "displayName": "Fail Red",
+        "canonical": "#ff5449",
+        "tonalRamp": [
+          "#2b0705",
+          "#5c140f",
+          "#9a251d",
+          "#ff5449",
+          "#ff8a82",
+          "#ffaaa5",
+          "#ffcbc7",
+          "#ffe8e6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Page heading and device model."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default UI text, tabular numerals."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, step detail, facts."
+      },
+      "mono": {
+        "displayName": "Log Mono",
+        "purpose": "Log wells only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "phone-rest",
+        "value": "0 18px 40px -12px #000000c0",
+        "purpose": "Handset lying flat."
+      },
+      {
+        "name": "phone-upright",
+        "value": "0 24px 50px -14px #000000d0",
+        "purpose": "Handset connected and upright."
+      },
+      {
+        "name": "toast",
+        "value": "0 12px 30px -10px #000c",
+        "purpose": "Floating toast only."
+      },
+      {
+        "name": "focus-ring-field",
+        "value": "0 0 0 3px #3d7bfd33",
+        "purpose": "Focused text field."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Default easing for entrances, fills and layout."
+      },
+      {
+        "name": "spring",
+        "value": "cubic-bezier(.34,1.45,.64,1)",
+        "purpose": "Phone flip (1.05s) and mark pop only."
+      },
+      {
+        "name": "halo-breathe",
+        "value": "3s ease-in-out infinite",
+        "purpose": "State-coloured halo while connected."
+      },
+      {
+        "name": "pulse-ring",
+        "value": "2.6s cubic-bezier(.2,.6,.3,1) infinite",
+        "purpose": "Two staggered rings from the phone edge."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation:none; transition:none",
+        "purpose": "All motion removed under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "560px"
+      },
+      {
+        "name": "compact",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single next action.",
+      "html": "<button class=\"ds-btn ds-primary\">Start</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:0;border-radius:8px;font:550 13.5px/1.45 'Segoe UI Variable Text','Segoe UI',-apple-system,system-ui,sans-serif;background:var(--g4,#323235);color:#ececee;cursor:pointer;transition:background .15s,transform .1s}.ds-btn:hover{background:#3a3a3d}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid #3d7bfd;outline-offset:2px}.ds-btn.ds-primary{background:#3d7bfd;color:#fff}.ds-btn.ds-primary:hover{background:#5a8ffd}.ds-btn.ds-quiet{background:transparent;color:#a1a1a8}.ds-btn.ds-quiet:hover{background:#2a2a2d;color:#ececee}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Secondary action on a panel.",
+      "html": "<button class=\"ds-btn\">Open folder</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:0;border-radius:8px;font:550 13.5px/1.45 'Segoe UI Variable Text','Segoe UI',-apple-system,system-ui,sans-serif;background:var(--g4,#323235);color:#ececee;cursor:pointer;transition:background .15s,transform .1s}.ds-btn:hover{background:#3a3a3d}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid #3d7bfd;outline-offset:2px}.ds-btn.ds-primary{background:#3d7bfd;color:#fff}.ds-btn.ds-primary:hover{background:#5a8ffd}.ds-btn.ds-quiet{background:transparent;color:#a1a1a8}.ds-btn.ds-quiet:hover{background:#2a2a2d;color:#ececee}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Low-emphasis action.",
+      "html": "<button class=\"ds-btn ds-quiet\">Cancel</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:0;border-radius:8px;font:550 13.5px/1.45 'Segoe UI Variable Text','Segoe UI',-apple-system,system-ui,sans-serif;background:var(--g4,#323235);color:#ececee;cursor:pointer;transition:background .15s,transform .1s}.ds-btn:hover{background:#3a3a3d}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid #3d7bfd;outline-offset:2px}.ds-btn.ds-primary{background:#3d7bfd;color:#fff}.ds-btn.ds-primary:hover{background:#5a8ffd}.ds-btn.ds-quiet{background:transparent;color:#a1a1a8}.ds-btn.ds-quiet:hover{background:#2a2a2d;color:#ececee}"
+    },
+    {
+      "name": "Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Sidebar destination, active state shown.",
+      "html": "<div class=\"ds-side\"><a class=\"ds-nav on\">Bench</a><a class=\"ds-nav\">History</a></div>",
+      "css": ".ds-side{background:#141416;padding:10px;width:200px;border-radius:12px}.ds-nav{display:block;padding:7px 10px;border-radius:8px;color:#a1a1a8;font:13.5px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;transition:background .15s,color .15s}.ds-nav:hover{background:#232325;color:#ececee}.ds-nav.on{background:#2a2a2d;color:#ececee}"
+    },
+    {
+      "name": "State Pills",
+      "kind": "chip",
+      "refersTo": "pill-ok",
+      "description": "Tinted state label.",
+      "html": "<span class=\"ds-pill ds-ok\">Passed</span> <span class=\"ds-pill ds-warn\">Return</span> <span class=\"ds-pill ds-bad\">Failed</span> <span class=\"ds-pill ds-info\">Working</span>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;height:24px;padding:3px 10px;border-radius:6px;font:600 12px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;background:#323235;color:#a1a1a8}.ds-ok{background:#34c7591f;color:#34c759}.ds-warn{background:#ff9f0a1c;color:#ff9f0a}.ds-bad{background:#ff544919;color:#ff8a82}.ds-info{background:#3d7bfd1f;color:#5a8ffd}"
+    },
+    {
+      "name": "Panel with Stat Strip",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat panel; four numbers divided by hairlines.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-stat\"><span>Done</span><b>12</b></div><div class=\"ds-stat\"><span>Returned</span><b>2</b></div></div>",
+      "css": ".ds-panel{display:grid;grid-template-columns:1fr 1fr;background:#232325;border:1px solid #2e2e31;border-radius:12px;color:#ececee;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}.ds-stat{padding:14px 20px}.ds-stat+.ds-stat{border-left:1px solid #2e2e31}.ds-stat span{display:block;color:#a1a1a8;font-size:12.5px}.ds-stat b{font-size:21px;font-weight:600;letter-spacing:-.2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Serial or batch entry.",
+      "html": "<input class=\"ds-field\" value=\"R58N12ABCDE\">",
+      "css": ".ds-field{width:260px;height:38px;padding:0 12px;border-radius:8px;border:1px solid #3a3a3e;background:#1c1c1e;color:#ececee;font:15px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;letter-spacing:.5px;outline:none}.ds-field:focus{border-color:#3d7bfd;box-shadow:0 0 0 3px #3d7bfd33}"
+    },
+    {
+      "name": "Step Row",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Step mark, title, detail; green mark when done, blue spinner while running.",
+      "html": "<div class=\"ds-step\"><span class=\"ds-mark\">&#10003;</span><div><div class=\"ds-t\">Download firmware</div><div class=\"ds-d\">8.2 GB complete</div></div></div><div class=\"ds-step run\"><span class=\"ds-mark sp\"></span><div><div class=\"ds-t\">Install</div><div class=\"ds-d\">Flashing</div></div></div>",
+      "css": ".ds-step{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:10px 18px;background:#232325;color:#ececee;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif}.ds-step.run{background:linear-gradient(90deg,#3d7bfd1f,transparent 70%)}.ds-mark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#34c759;color:#06210f;font-size:12px;font-weight:700}.ds-mark.sp{background:#232325;border:2px solid #3a3a3d;border-top-color:#3d7bfd;border-right-color:#3d7bfd;animation:ds-spin .8s linear infinite}@keyframes ds-spin{to{transform:rotate(360deg)}}.ds-t{font-weight:550;padding-top:2px}.ds-d{color:#a1a1a8;font-size:12.5px}.ds-step.run .ds-d{color:#5a8ffd}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Bench Instrument",
+    "overview": "Relist is a native-feeling desktop window that stays out of the way while a phone does the work. A graphite ramp carries all structure, one blue accent marks the single thing to do next, and semantic green, amber and red carry state and nothing else. The craft reference is the calm of Spokenly, Willow and NordVPN: hairlines instead of shadows, generous but not airy density, and motion reserved for moments that mean something.\n\nThe one place the system performs is the phone stage. The handset lies flat and dim, flips upright as a USB-C cable plugs in, throws a spark at the port, then glows and pulses in the colour of its state. Everything else is restrained so that this moment, and the live step ring on the phone screen, are the only theatre.",
+    "keyCharacteristics": [
+      "Dark graphite only; depth by tonal step, not shadow.",
+      "One accent (blue) plus three semantic state colours; colour always means something.",
+      "System UI sans throughout, tabular numerals on, no display face.",
+      "1px hairline borders, 12px panel radius, 8px control radius.",
+      "Authored 16px line icons, 1.6 stroke, round caps and joins.",
+      "Motion is signature or state feedback; reduced-motion removes all of it."
+    ],
+    "rules": [
+      {
+        "name": "The Colour Means Something Rule",
+        "body": "Blue is action and progress, green is verified, amber is needs-you or return-to-seller, red is failed. No decorative use of any of them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Graphite Ladder Rule",
+        "body": "Layer order is sidebar (#141416) < content (#1c1c1e) < panel (#232325) < raised (#323235). A surface is separated from its parent by one rung and a hairline, never by a shadow.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "One sans family for everything; mono only inside log wells.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "Panels, cards, buttons and fields stay flat; only the phone and the toast may cast a soft, blurred shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use only the graphite ramp for surfaces and separate rungs with a 1px hairline.",
+      "Do reserve Signal Blue for the next action, progress and focus; use green, amber and red strictly for pass, needs-you, fail.",
+      "Do keep controls at 8px radius and panels at 12px.",
+      "Do draw icons as 16px line symbols, 1.6 stroke, round caps.",
+      "Do ease with cubic-bezier(.16,1,.3,1) and use the spring cubic-bezier(.34,1.45,.64,1) only for the phone flip and mark pops.",
+      "Do honour prefers-reduced-motion by disabling all animation and transition."
+    ],
+    "donts": [
+      "Don't add a second accent hue or colour a surface with a state hue; tints are for pills, icon tiles and the running step only.",
+      "Don't lift panels, cards or buttons with shadows.",
+      "Don't introduce a display or web font; the system UI sans is the voice.",
+      "Don't put motion on idle chrome; animation is for the phone stage, step state changes and result arrival."
+    ]
+  }
+}
