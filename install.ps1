@@ -1,4 +1,4 @@
-# Galaxy Refurb installer for Windows 10/11.
+# Relist installer for Windows 10/11.
 #
 # Run in PowerShell:
 #   irm https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1 | iex
@@ -7,7 +7,7 @@
 #   python\        private copy of Python (does not touch any other Python on the PC)
 #   tools\platform-tools\   Google's official adb
 #   tools\samloader\        samloader-rs (open-source Samsung firmware download + flash tool)
-# and adds a "Galaxy Refurb" shortcut to the Desktop and Start menu.
+# and adds a "Relist" shortcut to the Desktop and Start menu.
 # Re-running the same command updates everything.
 
 function Install-GalaxyRefurb {
@@ -34,7 +34,7 @@ function Install-GalaxyRefurb {
     function Warn($m) { Write-Host "    !!  $m" -ForegroundColor Yellow }
     function Get-File($url, $out) { Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing }
 
-    if (-not [Environment]::Is64BitOperatingSystem) { throw 'Galaxy Refurb needs 64-bit Windows.' }
+    if (-not [Environment]::Is64BitOperatingSystem) { throw 'Relist needs 64-bit Windows.' }
     New-Item -ItemType Directory -Force -Path $AppHome, $Tools, $Tmp | Out-Null
 
     try {
@@ -50,12 +50,12 @@ function Install-GalaxyRefurb {
         }
         Good (& $Py --version)
 
-        # 2. Galaxy Refurb itself
-        Say 'Galaxy Refurb app'
+        # 2. Relist itself
+        Say 'Relist app'
         & $Py -m pip install --quiet --disable-pip-version-check --upgrade pip | Out-Null
         & $Py -m pip install --quiet --disable-pip-version-check --no-cache-dir --upgrade --force-reinstall `
             "https://github.com/$Repo/archive/refs/heads/$Branch.zip"
-        if ($LASTEXITCODE -ne 0) { throw 'Installing the Galaxy Refurb app failed.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Installing the Relist app failed.' }
         Good ((& $Py -m galaxy_refurb --version) -join '')
 
         # 3. adb (Google platform-tools)
@@ -89,20 +89,22 @@ function Install-GalaxyRefurb {
         # 6. Launcher + shortcuts
         Say 'Shortcuts'
         $launcher = Join-Path $AppHome 'GalaxyRefurb.cmd'
-        $cmd = "@echo off`r`ntitle Galaxy Refurb (keep open while working)`r`n`"%~dp0python\python.exe`" -m galaxy_refurb %*`r`nif errorlevel 1 pause`r`n"
+        $cmd = "@echo off`r`ntitle Relist (keep open while working)`r`n`"%~dp0python\python.exe`" -m galaxy_refurb %*`r`nif errorlevel 1 pause`r`n"
         [IO.File]::WriteAllText($launcher, $cmd, [Text.Encoding]::ASCII)
         $ws = New-Object -ComObject WScript.Shell
         $places = @([Environment]::GetFolderPath('Desktop'), (Join-Path ([Environment]::GetFolderPath('Programs')) ''))
         foreach ($dir in $places) {
             if (-not $dir) { continue }
-            $sc = $ws.CreateShortcut((Join-Path $dir 'Galaxy Refurb.lnk'))
+            $old = Join-Path $dir 'Galaxy Refurb.lnk'   # renamed in v0.4.0
+            if (Test-Path $old) { Remove-Item -Force $old }
+            $sc = $ws.CreateShortcut((Join-Path $dir 'Relist.lnk'))
             $sc.TargetPath = $launcher
             $sc.WorkingDirectory = $AppHome
             $sc.IconLocation = "$env:SystemRoot\System32\shell32.dll,41"
             $sc.WindowStyle = 7   # start the helper console minimised; the app opens in its own window
             $sc.Save()
         }
-        Good "Desktop + Start menu shortcut: 'Galaxy Refurb'"
+        Good "Desktop + Start menu shortcut: 'Relist'"
 
         # 7. Samsung USB driver (needed for adb and flashing)
         Say 'Samsung USB driver'
@@ -116,9 +118,9 @@ function Install-GalaxyRefurb {
         }
 
         Write-Host ''
-        Write-Host 'Galaxy Refurb is installed.' -ForegroundColor Green
+        Write-Host 'Relist is installed.' -ForegroundColor Green
         Write-Host "Your inventory, firmware and logs go to: $([Environment]::GetFolderPath('MyDocuments'))\GalaxyRefurb"
-        Write-Host "Start it from the 'Galaxy Refurb' icon on your Desktop."
+        Write-Host "Start it from the 'Relist' icon on your Desktop."
         Write-Host ''
         if (-not $env:GALAXY_REFURB_NO_START) {
             $go = Read-Host 'Start it now? [Y/n]'

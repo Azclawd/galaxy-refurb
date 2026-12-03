@@ -280,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
         from . import gui
         return gui.main()
     cfg = load_config()
-    ui.step(f"Galaxy Refurb v{__version__}  -  data folder: {cfg.data_home}")
+    ui.step(f"Relist v{__version__}  -  data folder: {cfg.data_home}")
     adb = check_tools(cfg)
     if not adb:
         input("Press Enter to close...")

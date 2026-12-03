@@ -42,7 +42,7 @@ jobs:
           & "$h\tools\samloader\samloader.exe" --version
           if ($LASTEXITCODE -ne 0) { exit 1 }
           if (-not (Test-Path "$h\GalaxyRefurb.cmd")) { exit 1 }
-          if (-not (Test-Path ([Environment]::GetFolderPath('Desktop') + '\Galaxy Refurb.lnk'))) { exit 1 }
+          if (-not (Test-Path ([Environment]::GetFolderPath('Desktop') + '\Relist.lnk'))) { exit 1 }
       - name: App window server starts and answers (real Windows)
         shell: powershell
         run: |

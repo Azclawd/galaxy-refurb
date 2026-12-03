@@ -1,4 +1,6 @@
-# Galaxy Refurb
+# Relist
+
+*(formerly Galaxy Refurb)*
 
 Turn ex-store / display Samsung Galaxy phones into clean, sellable phones on a Windows PC.
 
@@ -23,7 +25,7 @@ On the Windows 10/11 PC:
 irm https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1 | iex
 ```
 
-It takes about 2-5 minutes. It installs everything into `%LOCALAPPDATA%\GalaxyRefurb` and puts a **Galaxy Refurb** icon on your Desktop. To update later, run the same command again.
+It takes about 2-5 minutes. It installs everything into `%LOCALAPPDATA%\GalaxyRefurb` and puts a **Relist** icon on your Desktop. To update later, run the same command again.
 
 **Samsung USB driver.** If the installer says it's missing, it opens Samsung's page. Download *Samsung Android USB Driver for Windows*, run it and click Next until it finishes. You only need to do this once per PC.
 
@@ -39,7 +41,7 @@ What gets installed:
 
 ## Doing a phone
 
-Double-click **Galaxy Refurb**. The app opens in its own window.
+Double-click **Relist**. The app opens in its own window.
 
 1. **Plug in a phone.** The phone on screen flips upright and starts glowing once it's connected, and shows the model.
 2. **Press Start.** The 10 steps animate in and tick off one by one:

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "galaxy_refurb/web/index.html"
+        ],
+        "createdAt": "2026-11-23T21:02:03.939Z",
+        "reason": "user requested: 'That phone now glows and pulses as it's connected via USB' - glow is the connection indicator"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "galaxy_refurb/web/index.html"
+        ],
+        "createdAt": "2026-11-23T23:13:10.778Z",
+        "reason": "user requested: 'That phone now glows and pulses as it's connected via USB' - remaining radial gradients are the phone's connection halo and its on-screen wallpaper, not a page background (page background already made solid)"
+      }
+    ]
+  }
+}

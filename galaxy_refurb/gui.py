@@ -218,7 +218,7 @@ def main(port: int | None = None) -> int:
     port = port or int(os.environ.get("GALAXY_REFURB_PORT", DEFAULT_PORT))
     url = f"http://127.0.0.1:{port}/"
     if already_running(port):
-        print("Galaxy Refurb is already running - opening its window.")
+        print("Relist is already running - opening its window.")
         open_window(url, cfg.app_home)
         return 0
     app = App(cfg)
@@ -231,7 +231,7 @@ def main(port: int | None = None) -> int:
     server.daemon_threads = True
     app.watcher.start()
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    print(f"Galaxy Refurb {__version__} is running at {url}")
+    print(f"Relist {__version__} is running at {url}")
     print("Keep this window open while you work. It closes itself after you close the app window.")
     open_window(url, cfg.app_home)
     try:

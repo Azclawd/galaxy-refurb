@@ -3,310 +3,419 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Galaxy Refurb</title>
+<title>Relist</title>
 <style>
 :root{
-  --bg:#070b16; --bg2:#0d1426; --panel:#111a30; --panel2:#16213d; --line:#223055;
-  --text:#e8eefc; --muted:#8a97b8; --dim:#8190b5;
-  --blue:#4d8dff; --cyan:#3ee0ff; --green:#2fd58b; --amber:#ffb547; --red:#ff5d6c;
-  --radius:18px;
-  --ease-spring:cubic-bezier(.34,1.56,.64,1); --ease-out:cubic-bezier(.16,1,.3,1);
+  /* graphite ramp: sidebar < content < panel < raised */
+  --g0:#141416; --g1:#1c1c1e; --g2:#232325; --g3:#2a2a2d; --g4:#323235; --g5:#3a3a3d;
+  --line:#2e2e31; --line2:#3a3a3e;
+  --text:#ececee; --text2:#a1a1a8; --text3:#8e8e96;
+  --accent:#3d7bfd; --accent-hi:#5a8ffd; --accent-bg:#3d7bfd1f;
+  --ok:#34c759; --ok-bg:#34c7591f; --warn:#ff9f0a; --warn-bg:#ff9f0a1c; --bad:#ff5449; --bad-bg:#ff544919;
+  --glow:#3d7bfd;
+  --r:12px; --r-sm:8px;
+  --ease:cubic-bezier(.16,1,.3,1); --spring:cubic-bezier(.34,1.45,.64,1);
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{
-  background:linear-gradient(180deg,#0c1428 0%,var(--bg) 70%);
-  color:var(--text); font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif; font-size:15px;
-  overflow:hidden;
-}
-button{font:inherit;cursor:pointer;border:0}
-a{color:var(--cyan)}
+body{background:var(--g1);color:var(--text);font:13.5px/1.45 "Segoe UI Variable Text","Segoe UI",-apple-system,system-ui,sans-serif;
+  display:grid;grid-template-columns:236px 1fr;overflow:hidden;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:#3d7bfd55}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--g4);border-radius:10px;border:3px solid var(--g1)}::-webkit-scrollbar-track{background:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* ---------- top bar ---------- */
-.top{position:fixed;inset:0 0 auto 0;height:60px;display:flex;align-items:center;gap:18px;padding:0 24px;z-index:20;
-  background:linear-gradient(#070b16ee,#070b1600)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px;font-size:17px}
-.brand .dot{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 200deg,var(--blue),var(--cyan),var(--green),var(--blue));box-shadow:0 0 18px #3ee0ff66}
-.tabs{display:flex;gap:4px;margin-left:18px;background:#ffffff08;padding:4px;border-radius:12px}
-.tab{background:none;color:var(--muted);padding:7px 14px;border-radius:9px}
-.tab.on{background:#ffffff14;color:var(--text)}
-.spacer{flex:1}
-.toplink{background:none;color:var(--muted);padding:7px 10px;border-radius:9px}
-.toplink:hover{color:var(--text);background:#ffffff0d}
-.stopbtn{background:#ff5d6c1f;color:#ff9aa4;padding:8px 14px;border-radius:10px;display:none}
-body.working .stopbtn.allowed{display:inline-block}
+/* ---------- sidebar ---------- */
+.side{background:var(--g0);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px 12px;min-height:0}
+.logo{display:flex;align-items:center;gap:9px;padding:6px 10px 18px;font-weight:650;font-size:15px;letter-spacing:.1px}
+.logo svg{width:22px;height:22px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:var(--r-sm);color:var(--text2);text-align:left;transition:background .15s,color .15s}
+.nav:hover{background:var(--g2);color:var(--text)}
+.nav.on{background:var(--g3);color:var(--text)}
+.nav .badge{margin-left:auto;font-size:11.5px;color:var(--text3)}
+.side .grow{flex:1}
+.foot{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:10px}
+.devrow{display:flex;align-items:center;gap:9px;padding:7px 10px;color:var(--text2);font-size:12.5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--g5);flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.toggle{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:var(--r-sm);color:var(--text2);font-size:12.5px}
+.toggle:hover{background:var(--g2)}
+.sw{margin-left:auto;width:28px;height:16px;border-radius:9px;background:var(--g5);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.toggle[aria-checked="true"] .sw{background:var(--accent)}.toggle[aria-checked="true"] .sw::after{transform:translateX(12px)}
+.ver{padding:6px 10px 0;color:var(--text3);font-size:11.5px}
 
-/* ---------- layout ---------- */
-.main{position:absolute;inset:60px 0 0 0;display:grid;grid-template-columns:1fr 0fr;transition:grid-template-columns .9s var(--ease-out)}
-body.working .main{grid-template-columns:400px 1fr}
-.view{display:none}.view.on{display:contents}
+/* ---------- content ---------- */
+.content{overflow:auto;min-width:0}
+.page{max-width:1180px;margin:0 auto;padding:26px 36px 60px;display:none}
+.page.on{display:block}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:20px;min-height:34px}
+.head h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.2px}
+.head .meta{color:var(--text2)}
+.head .sp{flex:1}
 
-/* ---------- stage + phone ---------- */
-.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-width:0;padding-bottom:40px}
-.phone-wrap{position:relative;width:340px;height:380px;display:grid;place-items:center;transition:transform .9s var(--ease-out)}
-body.working .phone-wrap{transform:scale(.82)}
-.phone{
-  position:relative;width:158px;height:318px;border-radius:30px;padding:7px;
-  background:linear-gradient(145deg,#2a3452,#121a2e 55%,#222c47);
-  box-shadow:0 0 0 1.5px #3a4668 inset,0 30px 60px #00000080;
-  transform:rotate(-90deg) scale(.86) translateX(-6px);
-  filter:saturate(.3) brightness(.7);
-  transition:transform 1.1s var(--ease-spring),filter .8s ease,box-shadow .8s ease;
-  animation:bob 4.5s ease-in-out infinite;
-  z-index:2;
-}
-@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
-.phone .side{position:absolute;right:-3px;top:78px;width:3px;height:44px;border-radius:2px;background:#39456a}
-.phone .side.b{top:132px;height:26px}
-.screen{position:relative;width:100%;height:100%;border-radius:24px;overflow:hidden;background:#05070d;display:grid;place-items:center;text-align:center}
-.screen .cam{position:absolute;top:10px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#0b0f19;box-shadow:0 0 0 2px #151c2e}
-.wall{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;
-  background:radial-gradient(120% 70% at 20% 0%,#4d8dff 0%,transparent 55%),radial-gradient(100% 70% at 100% 100%,#2fd58b 0%,transparent 55%),linear-gradient(160deg,#1a2a63,#0b1a33)}
-.scr{position:relative;z-index:1;padding:14px;opacity:0;transform:translateY(8px);transition:all .6s var(--ease-out) .35s}
-.scr .m{font-weight:700;font-size:17px;letter-spacing:.3px}
-.scr .s{font-size:11.5px;color:#cfe0ff;margin-top:6px;line-height:1.35}
-.scr .big{font-size:44px;line-height:1;margin-bottom:6px}
-.glow,.ring{position:absolute;left:50%;top:50%;border-radius:40px;pointer-events:none;opacity:0;transition:opacity .8s ease}
-.glow{width:240px;height:400px;margin:-200px 0 0 -120px;background:radial-gradient(closest-side,#3ee0ff55,transparent);filter:blur(18px)}
-.ring{width:178px;height:338px;margin:-169px 0 0 -89px;border:2px solid #3ee0ff;border-radius:36px}
-.cable{position:absolute;left:50%;top:50%;width:40px;height:220px;margin-left:-20px;z-index:1;opacity:.35;-webkit-mask-image:linear-gradient(#000 0,#000 18%,transparent 34%);mask-image:linear-gradient(#000 0,#000 18%,transparent 34%);transition:all 1s var(--ease-out);transform:translate(150px,-20px) rotate(-90deg);transform-origin:top center}
-.cable path{stroke:#5b678a;stroke-width:5;fill:none;stroke-linecap:round}
-.cable .flow{stroke:var(--cyan);stroke-width:3;stroke-dasharray:6 14;opacity:0}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:var(--r-sm);font-weight:550;background:var(--g4);color:var(--text);transition:background .15s,transform .1s}
+.btn:hover{background:var(--g5)}.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent-hi)}
+.btn.danger{color:#ff8a82}
+.btn.quiet{background:transparent;color:var(--text2)}.btn.quiet:hover{background:var(--g3);color:var(--text)}
+.btn.lg{height:44px;padding:0 30px;font-size:15px;border-radius:10px}
+.btn:disabled,.btn.primary:disabled{background:var(--g3);color:var(--text2);pointer-events:none}
 
-/* connected: flip up, centre, glow, pulse */
-.stage.connected .phone{transform:rotate(0) scale(1);filter:none;animation:none;
-  box-shadow:0 0 0 1.5px #5a7bd0 inset,0 0 40px #3ee0ff40,0 30px 70px #00000090}
-.stage.connected .wall,.stage.connected .scr{opacity:1;transform:none}
-.stage.connected .glow{opacity:1;animation:breathe 2.6s ease-in-out infinite}
-.stage.connected .ring{animation:pulse 2.6s ease-out infinite}
-.stage.connected .ring.r2{animation-delay:1.3s}
-.stage.connected .cable{opacity:1;transform:translate(0,158px) rotate(0)}
-.stage.connected .cable path.base{stroke:#3a4a75}
-.stage.connected .cable .flow{opacity:1;animation:flow 1s linear infinite}
-@keyframes breathe{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
-@keyframes pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
-@keyframes flow{to{stroke-dashoffset:-40}}
-/* amber = needs you; green = finished */
-.stage.attn .glow{background:radial-gradient(closest-side,#ffb54766,transparent)}
-.stage.attn .ring{border-color:var(--amber)}
-.stage.pass .glow{background:radial-gradient(closest-side,#2fd58b77,transparent)}
-.stage.pass .ring{border-color:var(--green)}
-.stage.fail .glow{background:radial-gradient(closest-side,#ff5d6c66,transparent)}
-.stage.fail .ring{border-color:var(--red)}
-.stage.fail .ring{animation:none;opacity:.5}
+/* panels */
+.panel{background:var(--g2);border:1px solid var(--line);border-radius:var(--r)}
+.panel-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.panel-h h2{font-size:14px;font-weight:600;margin:0}
+.panel-h .meta{color:var(--text2);font-size:12.5px}
 
-.devtext{text-align:center;max-width:420px;min-height:84px}
-.devtext h1{margin:0;font-size:26px;font-weight:650;letter-spacing:-.2px;transition:color .4s}
-.devtext p{margin:8px 0 0;color:var(--muted);line-height:1.45}
-.start{position:relative;padding:16px 54px;border-radius:999px;font-size:18px;font-weight:650;color:#04121f;
-  background:linear-gradient(135deg,var(--cyan),var(--blue));box-shadow:0 10px 40px #3ee0ff55;
-  opacity:0;transform:translateY(16px) scale(.96);pointer-events:none;transition:all .6s var(--ease-spring) .5s}
-.stage.ready .start{opacity:1;transform:none;pointer-events:auto}
-.start:hover{filter:brightness(1.08);box-shadow:0 12px 50px #3ee0ff80}
-.start::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid #3ee0ff;opacity:0;animation:btnpulse 2.4s ease-out infinite}
-@keyframes btnpulse{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
-body.working .start,body.working .devtext{display:none}
-.tools-warn{color:var(--amber);font-size:13px;text-align:center;max-width:420px}
+/* stat strip (one panel, four numbers) */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.stat{padding:14px 20px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat .l{color:var(--text2);font-size:12.5px}
+.stat .n{font-size:21px;font-weight:600;margin-top:2px;letter-spacing:-.2px}
+
+/* ---------- bench layout ---------- */
+.bench{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+body.working .bench{grid-template-columns:360px 1fr}
+body.working #benchStats{display:none}
+.device{position:relative;display:flex;flex-direction:column;align-items:center;padding:30px 24px 34px;min-height:560px;justify-content:center;overflow:hidden;
+  background:linear-gradient(180deg,var(--g2),#202022)}
+body.working .device{min-height:0;padding:18px 20px 18px;justify-content:flex-start;position:sticky;top:0}
+
+/* the phone */
+.stage{position:relative;width:340px;height:380px;display:grid;place-items:center}
+body.working .stage{width:300px;height:320px;margin-bottom:4px}
+.phone{position:relative;z-index:2;width:160px;height:324px;border-radius:31px;padding:6px;
+  background:linear-gradient(155deg,#3c3c41,#1d1d20 48%,#2c2c30);
+  box-shadow:0 0 0 1px #4a4a50 inset,0 18px 40px -12px #000000c0;
+  transform:rotate(-90deg) scale(.86);filter:grayscale(1) brightness(.6);
+  transition:transform 1.05s var(--spring),filter .7s ease,box-shadow .7s ease,width .6s var(--ease),height .6s var(--ease);animation:bob 4.8s ease-in-out infinite}
+body.working .phone{width:134px;height:272px;border-radius:27px}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.phone .btns{position:absolute;right:-2px;top:74px;width:2px;height:40px;border-radius:2px;background:#4a4a50}
+.screen{position:relative;height:100%;border-radius:25px;overflow:hidden;background:#0c0c0e;display:grid;place-items:center;text-align:center}
+body.working .screen{border-radius:21px}
+.screen .cam{position:absolute;top:9px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#000;box-shadow:0 0 0 1.5px #1e1e22}
+.wall{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;background:linear-gradient(170deg,#2f4270 0%,#1b2540 55%,#11151f 100%)}
+.scr{position:relative;z-index:1;padding:12px;opacity:0;transform:translateY(6px);transition:opacity .5s var(--ease) .35s,transform .5s var(--ease) .35s}
+.scr .m{font-weight:650;font-size:15px}
+body.working .scr .m{font-size:13px}
+.scr .s{font-size:11px;color:#c9d3ea;margin-top:5px;line-height:1.35}
+.scr .big{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 8px;border-radius:50%}
+.scr .big svg{width:22px;height:22px;stroke-width:2.2}
+/* USB glow: a soft light the phone casts when connected, plus a pulse ring */
+.halo{position:absolute;z-index:0;left:50%;top:50%;width:300px;height:420px;margin:-210px 0 0 -150px;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 34%,transparent),transparent);opacity:0;transition:opacity .9s ease}
+body.working .halo{width:250px;height:350px;margin:-175px 0 0 -125px}
+.pulse{position:absolute;z-index:1;left:50%;top:50%;width:182px;height:346px;margin:-173px 0 0 -91px;border-radius:38px;border:1.5px solid var(--glow);opacity:0;pointer-events:none}
+body.working .pulse{width:156px;height:294px;margin:-147px 0 0 -78px;border-radius:33px}
+.shadow{position:absolute;bottom:96px;left:50%;width:170px;height:16px;margin-left:-85px;border-radius:50%;background:radial-gradient(closest-side,#00000090,transparent);transition:all .9s var(--ease)}
+body.working .shadow{display:none}
+/* connected: flip upright, centre, glow, pulse */
+.device.connected .phone{transform:none;filter:none;animation:none;box-shadow:0 0 0 1px #5a5a62 inset,0 24px 50px -14px #000000d0}
+.device.connected .wall,.device.connected .scr{opacity:1;transform:none}
+.device.connected .halo{opacity:1;animation:breathe 3s ease-in-out infinite}
+.device.connected .pulse{animation:ring 2.6s cubic-bezier(.2,.6,.3,1) infinite}
+.device.connected .pulse.p2{animation-delay:1.3s}
+.device.connected .shadow{bottom:10px;width:120px;margin-left:-60px;opacity:.7}
+@keyframes ring{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.17)}}
+@keyframes breathe{0%,100%{opacity:.6;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
+.device.attn{--glow:var(--warn)}
+.device.pass{--glow:var(--ok)}
+.device.fail{--glow:var(--bad)}
+.device.fail .pulse{animation:none!important;opacity:.35}
+
+.devinfo{text-align:center;max-width:440px;margin-top:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600;background:var(--g4);color:var(--text2)}
+.pill .dot{width:6px;height:6px;background:currentColor}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:#ff8a82}.pill.info{background:var(--accent-bg);color:var(--accent-hi)}
+.devinfo h2{font-size:22px;font-weight:600;margin:12px 0 4px;letter-spacing:-.3px}
+.devinfo p{margin:0;color:var(--text2)}
+.devactions{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:22px}
+.devactions .tw{color:var(--warn);font-size:12.5px;max-width:360px;text-align:center}
+body.working .devinfo,body.working .devactions{display:none}
+.facts{display:none;width:100%;margin-top:12px;border-top:1px solid var(--line)}
+body.working .facts{display:block}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:12.5px}
+.fact:last-child{border-bottom:0}
+.fact span:first-child{color:var(--text2)}
+.fact span:last-child{text-align:right;overflow-wrap:anywhere}
+.devstate{display:none;width:100%;align-items:center;justify-content:space-between}
+body.working .devstate{display:flex}
+.devstate b{font-weight:600;font-size:14px}
 
 /* ---------- process column ---------- */
-.process{min-width:0;overflow:auto;padding:8px 36px 120px 12px;opacity:0;transition:opacity .6s ease .3s}
-body.working .process{opacity:1}
-.ph{display:flex;align-items:baseline;gap:14px;margin:6px 0 16px}
-.ph h2{margin:0;font-size:22px;font-weight:650}
-.ph .meta{color:var(--muted);font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.chip{background:#ffffff0a;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--muted);animation:fadeUp .5s var(--ease-out) both}
-.chip b{color:var(--text);font-weight:600;margin-left:4px}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+body:not(.working) .col{display:none}
+#actionHost:empty,#result:empty{display:none}
+.progress{height:3px;background:var(--g4);border-radius:3px;overflow:hidden;flex:1;max-width:160px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .7s var(--ease)}
+body.done-pass .progress i{background:var(--ok)}
 
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-width:760px}
-.step{position:relative;display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px 16px;border-radius:14px;
-  background:var(--panel);border:1px solid var(--line);opacity:.55;
-  animation:fadeUp .55s var(--ease-out) both;transition:opacity .4s,border-color .4s,background .4s,box-shadow .4s}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.step .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);color:var(--dim);font-size:13px;font-weight:700;transition:all .4s}
-.step .t{font-weight:600;padding-top:4px}
-.step .d{color:var(--muted);font-size:13px;margin-top:3px;min-height:0}
-.step.running{opacity:1;border-color:#3ee0ff88;background:linear-gradient(90deg,#3ee0ff14,var(--panel) 60%);animation:fadeUp .55s var(--ease-out) both,stepGlow 1.8s ease-in-out infinite}
-@keyframes stepGlow{0%,100%{box-shadow:0 0 0 0 #3ee0ff00}50%{box-shadow:0 0 24px 0 #3ee0ff30}}
-.step.running .ic{border-color:transparent;border-top-color:var(--cyan);border-right-color:var(--cyan);animation:spin .9s linear infinite}
-.step.running .ic span{display:none}
+/* steps */
+.steps{list-style:none;margin:0;padding:6px 0}
+.step{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:start;padding:10px 18px;opacity:.5;transition:opacity .3s,background .3s;animation:rise .45s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:.5;transform:none}}
+.step.running,.step.done,.step.warn,.step.failed,.step.blocked,.step.skipped{opacity:1}
+.step.running{background:linear-gradient(90deg,var(--accent-bg),transparent 70%);animation:rise .45s var(--ease) both,stepPulse 2s ease-in-out infinite}
+@keyframes stepPulse{50%{background-color:#3d7bfd12}}
+.mark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);color:var(--text3);font-size:11px;font-weight:600;margin-top:1px}
+.mark svg{width:13px;height:13px;stroke-width:2.6}
+.step.running .mark{border-color:var(--g5);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.step.running .mark span{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
-.step.done,.step.warn,.step.failed,.step.blocked,.step.skipped{opacity:1}
-.step.done .ic{background:var(--green);border-color:var(--green);color:#04170e;animation:pop .5s var(--ease-spring)}
-.step.warn .ic{background:var(--amber);border-color:var(--amber);color:#2a1a00;animation:pop .5s var(--ease-spring)}
-.step.failed .ic,.step.blocked .ic{background:var(--red);border-color:var(--red);color:#2a0006;animation:pop .5s var(--ease-spring)}
-.step.failed{border-color:#ff5d6c88;animation:shake .45s ease}
-.step.skipped .ic{color:var(--muted)}
-@keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
-@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.checks{grid-column:2;list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
-.check{display:flex;gap:9px;align-items:center;font-size:13.5px;animation:fadeUp .4s var(--ease-out) both}
-.check .ci{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;flex:none;animation:pop .45s var(--ease-spring)}
-.check.done .ci{background:var(--green);color:#04170e}.check.warn .ci{background:var(--amber);color:#2a1a00}.check.failed .ci{background:var(--red);color:#2a0006}
-.check .cd{color:var(--muted)}
+.step.done .mark{background:var(--ok);border-color:var(--ok);color:#06210f}
+.step.warn .mark{background:var(--warn);border-color:var(--warn);color:#2b1a00}
+.step.failed .mark,.step.blocked .mark{background:var(--bad);border-color:var(--bad);color:#2b0705}
+.step.done .mark svg path,.step.warn .mark svg path,.step.failed .mark svg path,.step.blocked .mark svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s var(--ease) .05s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.step.done .mark,.step.warn .mark,.step.failed .mark{animation:pop .4s var(--spring)}
+@keyframes pop{from{transform:scale(.5)}to{transform:scale(1)}}
+.step.failed{animation:shake .4s ease}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.step .t{font-weight:550;padding-top:2px}
+.step .d{color:var(--text2);font-size:12.5px;margin-top:1px}
+.step.running .d{color:var(--accent-hi)}
+.step .dur{color:var(--text3);font-size:12px;padding-top:3px}
+.checks{grid-column:2/4;list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-direction:column;gap:3px}
+.checks:empty{display:none}
+.check{display:grid;grid-template-columns:14px auto 1fr;gap:8px;align-items:center;font-size:12.5px;animation:rise2 .35s var(--ease) both}
+@keyframes rise2{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.check .ci{width:14px;height:14px;border-radius:50%;display:grid;place-items:center}
+.check .ci svg{width:9px;height:9px;stroke-width:3}
+.check.done .ci{background:var(--ok);color:#06210f}.check.warn .ci{background:var(--warn);color:#2b1a00}.check.failed .ci{background:var(--bad);color:#2b0705}
+.check .cd{color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ---------- prompt card ---------- */
-.prompt{position:fixed;right:36px;bottom:28px;width:min(560px,max(360px,calc(100vw - 480px)));max-height:calc(100vh - 120px);overflow:auto;
-  background:linear-gradient(180deg,#1a2648,#121b33);border:1px solid #3a4d85;border-radius:20px;padding:22px 22px 18px;
-  box-shadow:0 30px 80px #000000a0,0 0 0 1px #ffffff08 inset;z-index:30;animation:cardIn .55s var(--ease-spring) both}
-@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
-.prompt .kicker{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--amber);font-weight:700;display:flex;align-items:center;gap:8px}
-.prompt .kicker i{width:8px;height:8px;border-radius:50%;background:var(--amber)}
-@keyframes blink{50%{opacity:.25}}
-.prompt h3{margin:8px 0 6px;font-size:21px}
-.prompt p{margin:0 0 10px;color:#c5d0ec;line-height:1.5}
-.prompt ol{margin:6px 0 12px;padding-left:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:7px}
-.prompt ol li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;line-height:1.45;animation:fadeUp .4s var(--ease-out) both}
-.prompt ol li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:#ffffff12;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--cyan)}
-.waiting{display:flex;align-items:center;gap:10px;color:var(--cyan);font-size:13.5px;margin:10px 0 4px}
-.dots{display:flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1.2s infinite}
+/* action card (prompt) */
+.action{border-color:#ff9f0a66;animation:cardIn .4s var(--ease) both}
+.action.problem{border-color:#ff544966}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.action-b{padding:18px 20px}
+.action-top{display:flex;gap:12px;align-items:flex-start}
+.aicon{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--warn-bg);color:var(--warn)}
+.action.problem .aicon{background:var(--bad-bg);color:#ff8a82}
+.action h3{margin:3px 0 0;font-size:16px;font-weight:600;letter-spacing:-.1px}
+.action p{margin:8px 0 0;color:var(--text2);max-width:68ch}
+.instr{list-style:none;margin:14px 0 0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+.instr li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:10px;max-width:70ch;animation:rise2 .35s var(--ease) both}
+.instr li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--g4);display:grid;place-items:center;font-size:11.5px;font-weight:600;color:var(--text)}
+.waiting{display:flex;align-items:center;gap:10px;color:var(--text2);font-size:12.5px;margin-top:14px}
+.dots{display:flex;gap:4px}.dots i{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:blink 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.b{padding:11px 18px;border-radius:12px;font-weight:600;background:#ffffff12;color:var(--text);transition:transform .15s,filter .15s}
-.b:hover{filter:brightness(1.15);transform:translateY(-1px)}
-.b.primary{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04121f}
-.b.good{background:var(--green);color:#04170e}
-.b.bad{background:#ff5d6c26;color:#ffb3ba;border:1px solid #ff5d6c55}
-.b.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
-.inp{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0a1122;color:var(--text);font-size:17px;letter-spacing:1px;outline:none}
-.inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #3ee0ff22}
-.err{color:#ff9aa4;font-size:13px;margin-top:6px}
+@keyframes blink{50%{opacity:.2}}
+.abtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.field{width:100%;max-width:360px;height:38px;margin-top:14px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line2);background:var(--g1);color:var(--text);font:inherit;font-size:15px;letter-spacing:.5px;outline:none}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px #3d7bfd33}
+.err{color:#ff8a82;font-size:12.5px;margin-top:6px}
 
-/* ---------- diagnosis ---------- */
-.diag{border:1px solid #ff5d6c55;background:linear-gradient(180deg,#ff5d6c14,#ff5d6c05);border-radius:14px;padding:14px 16px;margin:8px 0 6px}
-.diag.return{border-color:#ffb54755;background:linear-gradient(180deg,#ffb54714,#ffb54705)}
-.diag h4{margin:0 0 6px;font-size:15px;color:#ffb3ba}.diag.return h4{color:#ffd59a}
-.diag .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:10px 0 4px;font-weight:700}
-.diag ul{margin:0;padding-left:18px;line-height:1.55}
-details.logs{margin-top:10px}
-details.logs summary{cursor:pointer;color:var(--muted);font-size:13px}
-pre.loglines{margin:8px 0 0;padding:10px 12px;background:#05080f;border-radius:10px;border:1px solid var(--line);font:12px/1.5 Consolas,"Cascadia Mono",monospace;color:#b8c4e0;white-space:pre-wrap;max-height:220px;overflow:auto}
+/* diagnosis */
+.diag{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.diag h4{margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--text2)}
+.diag h4+div,.diag ul{margin:0 0 12px}
+.diag ul{padding-left:18px;max-width:70ch}
+.diag li{margin:3px 0}
+details.logs summary{cursor:pointer;color:var(--text2);font-size:12.5px;list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.logs summary::-webkit-details-marker{display:none}
+details.logs[open] summary svg{transform:rotate(90deg)}
+pre.code{margin:8px 0 0;padding:10px 12px;background:var(--g0);border:1px solid var(--line);border-radius:var(--r-sm);font:12px/1.5 "Cascadia Mono",Consolas,monospace;color:#c4c4cc;white-space:pre-wrap;max-height:220px;overflow:auto}
+.copied{color:var(--ok);font-size:12.5px;align-self:center}
 
-/* ---------- result ---------- */
-.result{max-width:760px;margin:18px 0 0;padding:22px;border-radius:18px;border:1px solid var(--line);background:var(--panel2);animation:cardIn .6s var(--ease-spring) both}
-.result .head{display:flex;align-items:center;gap:16px}
-.badge{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;flex:none;animation:pop .6s var(--ease-spring)}
-.result.pass .badge{background:var(--green);color:#04170e;box-shadow:0 0 0 0 #2fd58b88;animation:pop .6s var(--ease-spring),burst 1.6s ease-out .2s 2}
-@keyframes burst{0%{box-shadow:0 0 0 0 #2fd58b88}100%{box-shadow:0 0 0 30px #2fd58b00}}
-.result.fail .badge{background:var(--red);color:#2a0006}
-.result.return .badge{background:var(--amber);color:#2a1a00}
-.result.stopped .badge{background:#ffffff1a;color:var(--muted)}
-.result h3{margin:0;font-size:22px}.result .sub{color:var(--muted);margin-top:4px}
+/* result */
+.result-b{display:flex;gap:16px;align-items:flex-start;padding:20px}
+.rbadge{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;animation:pop .5s var(--spring)}
+.rbadge svg{width:22px;height:22px;stroke-width:2.4}
+.result.pass .rbadge{background:var(--ok);color:#06210f}
+.result.fail .rbadge{background:var(--bad);color:#2b0705}
+.result.return .rbadge{background:var(--warn);color:#2b1a00}
+.result.stopped .rbadge{background:var(--g4);color:var(--text2)}
+.result h3{margin:2px 0 0;font-size:18px;font-weight:600}
+.result .sub{color:var(--text2);margin-top:3px}
+.result{animation:cardIn .45s var(--ease) both}
+.tip{color:var(--text3);font-size:12.5px;margin-top:12px}
 
-/* ---------- activity log ---------- */
-.activity{position:fixed;left:20px;bottom:18px;width:360px;z-index:10}
-.activity summary{cursor:pointer;color:var(--dim);font-size:12.5px;list-style:none}
-.activity pre{margin:8px 0 0;max-height:220px;overflow:auto;background:#05080fe6;border:1px solid var(--line);border-radius:12px;padding:10px;font:11.5px/1.5 Consolas,monospace;color:#9fb0d4;white-space:pre-wrap}
+/* activity */
+details.activity summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 18px;color:var(--text2)}
+details.activity summary::-webkit-details-marker{display:none}
+details.activity[open] summary svg{transform:rotate(90deg)}
+details.activity pre{margin:0 18px 16px}
 
 /* ---------- history ---------- */
-.history{grid-column:1/-1;overflow:auto;padding:10px 36px 60px}
-.stats{display:flex;gap:12px;margin:8px 0 18px;flex-wrap:wrap}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;min-width:150px;animation:fadeUp .5s var(--ease-out) both}
-.stat .n{font-size:28px;font-weight:700}.stat .l{color:var(--muted);font-size:13px}
-.stat.g .n{color:var(--green)}.stat.a .n{color:var(--amber)}.stat.r .n{color:var(--red)}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
-td{padding:9px 10px;border-bottom:1px solid #ffffff0a;vertical-align:top}
-.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}
-.pill.g{background:#2fd58b22;color:var(--green)}.pill.a{background:#ffb54722;color:var(--amber)}.pill.r{background:#ff5d6c22;color:#ff9aa4}.pill.n{background:#ffffff10;color:var(--muted)}
-td.notes{color:var(--muted);max-width:420px}
+.tools{display:flex;gap:10px;align-items:center}
+.search{display:flex;align-items:center;gap:8px;height:32px;padding:0 11px;border-radius:999px;background:var(--g2);border:1px solid var(--line);color:var(--text3);width:240px}
+.search input{border:0;background:none;outline:none;color:var(--text);font:inherit;width:100%}
+.search input::placeholder{color:var(--text3)}
+.seg{display:inline-flex;gap:2px;background:var(--g2);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px}
+.seg button{height:26px;padding:0 11px;border-radius:6px;color:var(--text2);font-size:12.5px}
+.seg button.on{background:var(--g4);color:var(--text)}
+.day{color:var(--text2);font-size:12.5px;font-weight:600;margin:20px 0 8px}
+.rows{overflow:hidden}
+.hrow{display:grid;grid-template-columns:62px 150px 1fr 160px 150px;gap:14px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .time{color:var(--text3);font-size:12.5px}
+.hrow .model{font-weight:550}
+.hrow .sub{color:var(--text2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .imei{color:var(--text2);font-size:12.5px}
+.empty{padding:48px 20px;text-align:center;color:var(--text2)}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
 
 /* ---------- help ---------- */
-.help{grid-column:1/-1;overflow:auto;padding:10px 36px 60px;max-width:860px;line-height:1.6}
-.help h3{margin-top:26px}.help code{background:#ffffff12;padding:2px 6px;border-radius:6px}
+.help{max-width:68ch;line-height:1.6}
+.help h2{font-size:15px;margin:24px 0 6px}
+.help p{margin:0;color:var(--text2)}
+.help a{color:var(--accent-hi)}
 
-/* overall progress */
-.progress{max-width:760px;height:6px;border-radius:99px;background:#ffffff10;overflow:hidden;margin:0 0 16px}
-.progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .8s var(--ease-out)}
-.result.pass ~ .x, body.done-pass .progress i{background:var(--green)}
-.step .dur{position:absolute;right:16px;top:16px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-body.has-prompt .process{padding-bottom:440px}
-.subtle{background:none;color:var(--muted);font-size:13.5px;padding:6px 10px;border-radius:9px;opacity:0;pointer-events:none;transition:opacity .5s ease .7s}
-.stage.ready .subtle{opacity:1;pointer-events:auto}
-.subtle:hover{color:var(--text);background:#ffffff0d}
-.stage-btn{display:none;padding:12px 26px;border-radius:999px;font-weight:650;background:var(--amber);color:#2a1a00}
-.stage.driver .stage-btn{display:inline-block}
-.mute{background:none;color:var(--muted);padding:7px 10px;border-radius:9px;font-size:13px}
-.mute:hover{color:var(--text);background:#ffffff0d}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.copied{color:var(--green);font-size:13px;margin-left:8px}
-@media (max-width:980px){
-  body.working .main{grid-template-columns:1fr}
-  body.working .stage{display:none}
-  .process{padding:8px 18px 120px}
-  .prompt{left:16px;right:16px;width:auto;bottom:16px}
-  .activity{display:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+
+@media (max-width:1000px){
+  body{grid-template-columns:64px 1fr}
+  .logo span,.nav span,.nav .badge,.foot .lbl,.ver{display:none}
+  .nav,.toggle,.devrow{justify-content:center;padding:9px}
+  .sw{display:none}
+  body.working .bench{grid-template-columns:1fr}
+  body.working .device{position:static}
+  .page{padding:20px 18px 48px}
+  .tools{flex-wrap:wrap}
+  .hrow{grid-template-columns:56px 1fr 120px}.hrow .imei,.hrow .sub{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="top">
-  <div class="brand"><div class="dot"></div>Galaxy Refurb</div>
-  <div class="tabs">
-    <button class="tab on" data-view="refurb">Refurb</button>
-    <button class="tab" data-view="history">History</button>
-    <button class="tab" data-view="help">Help</button>
-  </div>
-  <div class="spacer"></div>
-  <button class="mute" id="muteBtn" title="Sound alerts when the app needs you">🔔 Sound on</button>
-  <button class="stopbtn" id="stopBtn">Stop this phone</button>
-  <button class="toplink" data-open="firmware">Firmware folder</button>
-  <button class="toplink" data-open="logs">Logs</button>
-</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.7"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M12 6v7.5M12 17.5h.01"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 11.5V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5V4.5a1.5 1.5 0 0 1 3 0v6.5M15 10.5V6.5a1.5 1.5 0 0 1 3 0v7.5a6.5 6.5 0 0 1-6.5 6.5h-.5a6 6 0 0 1-4.9-2.6l-2.6-4a1.5 1.5 0 0 1 2.5-1.7L9 14V9.5a1.5 1.5 0 0 1 3 0"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.3 2.9 17.5a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></symbol>
+  <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H15a4.5 4.5 0 0 1 0 9h-3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 6.5l5.5 5.5-5.5 5.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6M19.5 4.5l-8 8M17.5 13.5v5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 6 6.5h5"/></symbol>
+</svg>
 
-<div class="main">
-  <div class="view on" id="v-refurb">
-    <section class="stage" id="stage">
-      <div class="phone-wrap">
-        <div class="glow"></div><div class="ring r1"></div><div class="ring r2"></div>
-        <svg class="cable" viewBox="0 0 40 220"><path class="base" d="M20 0 V60 C20 110 32 130 32 220"/><path class="flow" d="M20 0 V60 C20 110 32 130 32 220"/></svg>
-        <div class="phone">
-          <div class="side"></div><div class="side b"></div>
-          <div class="screen"><div class="wall"></div><div class="cam"></div>
-            <div class="scr" id="scr"><div class="m" id="scrModel"></div><div class="s" id="scrSub"></div></div>
+<aside class="side">
+  <div class="logo">
+    <svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="6" fill="#3d7bfd"/><rect x="7.5" y="4.5" width="7" height="13" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M9 11.2l1.6 1.6 2.6-3.1" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Relist</span>
+  </div>
+  <button class="nav on" data-view="bench"><svg class="i"><use href="#i-phone"/></svg><span>Bench</span><span class="badge" id="navBench"></span></button>
+  <button class="nav" data-view="history"><svg class="i"><use href="#i-history"/></svg><span>History</span><span class="badge" id="navHist"></span></button>
+  <button class="nav" data-view="help"><svg class="i"><use href="#i-help"/></svg><span>Help</span></button>
+  <div class="grow"></div>
+  <div class="foot">
+    <div class="devrow" id="sideDev"><span class="dot"></span><span class="lbl">No phone</span></div>
+    <button class="nav" data-open="firmware"><svg class="i"><use href="#i-folder"/></svg><span>Firmware folder</span></button>
+    <button class="nav" data-open="logs"><svg class="i"><use href="#i-file"/></svg><span>Logs</span></button>
+    <button class="toggle" id="muteBtn" role="switch" aria-checked="true" title="Play a sound when Relist needs you"><svg class="i"><use href="#i-bell"/></svg><span class="lbl">Sound alerts</span><span class="sw"></span></button>
+    <div class="ver" id="ver"></div>
+  </div>
+</aside>
+
+<main class="content" id="content">
+  <section class="page on" id="v-bench">
+    <div class="head">
+      <h1 id="benchTitle">Bench</h1>
+      <span class="meta" id="procMeta"></span>
+      <div class="progress" id="progWrap" hidden><i id="bar"></i></div>
+      <span class="sp"></span>
+      <button class="btn quiet" id="stopBtn" hidden><svg class="i"><use href="#i-stop"/></svg>Stop this phone</button>
+    </div>
+    <div class="panel stats" id="benchStats"></div>
+    <div class="bench">
+      <div class="panel device" id="device">
+        <div class="devstate"><b id="devModel"></b><span class="pill" id="devPill2"></span></div>
+        <div class="stage">
+          <div class="halo"></div>
+          <div class="pulse"></div><div class="pulse p2"></div>
+          <div class="phone"><div class="btns"></div>
+            <div class="screen"><div class="wall"></div><div class="cam"></div>
+              <div class="scr"><div id="scrIcon"></div><div class="m" id="scrModel"></div><div class="s" id="scrSub"></div></div>
+            </div>
           </div>
+          <div class="shadow"></div>
         </div>
+        <div class="devinfo">
+          <span class="pill" id="devPill"><span class="dot"></span><span id="devPillText">Waiting</span></span>
+          <h2 id="devLabel">Plug in a phone</h2>
+          <p id="devHint">Use a USB data cable and unlock the phone.</p>
+        </div>
+        <div class="devactions">
+          <button class="btn primary lg" id="startBtn" disabled>Start</button>
+          <button class="btn quiet" id="verifyBtn" hidden>Already flashed? Run final checks only</button>
+          <button class="btn" id="driverBtn" data-url="https://developer.samsung.com/android-usb-driver" hidden>Get the Samsung USB driver<svg class="i"><use href="#i-ext"/></svg></button>
+          <div class="tw" id="toolsWarn"></div>
+        </div>
+        <div class="facts" id="facts"></div>
       </div>
-      <div class="devtext"><h1 id="devLabel">Plug in a phone</h1><p id="devHint">Use a USB data cable and unlock the phone.</p></div>
-      <button class="start" id="startBtn">Start</button>
-      <button class="stage-btn" data-url="https://developer.samsung.com/android-usb-driver">Get the Samsung USB driver ↗</button>
-      <button class="subtle" id="verifyBtn" title="For a phone that's already been flashed and set up, with USB debugging on">Already flashed? Run final checks only</button>
-      <div class="tools-warn" id="toolsWarn"></div>
-    </section>
-    <section class="process" id="process">
-      <div class="ph"><h2 id="procTitle">Refurbishing</h2><span class="meta" id="procMeta"></span></div>
-      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
-      <div class="chips" id="chips"></div>
-      <ul class="steps" id="steps"></ul>
-      <div id="result"></div>
-    </section>
-  </div>
-  <div class="view" id="v-history"><section class="history" id="history"></section></div>
-  <div class="view" id="v-help"><section class="help">
-    <h2>How it works</h2>
-    <p>Plug in a phone. When it stands up and glows, press <b>Start</b>. Follow any card that pops up in the bottom right. Everything else is automatic, and each step ticks off as it passes.</p>
-    <h3>Samsung USB driver</h3>
-    <p>Windows needs Samsung's USB driver once. Get it from <a href="#" data-url="https://developer.samsung.com/android-usb-driver">developer.samsung.com/android-usb-driver</a>, run it, then replug the phone.</p>
-    <h3>Firmware</h3>
-    <p>Firmware downloads automatically from Samsung (5-12 GB the first time for each model, then it's reused). To add it by hand, put the official zip in <b>Documents\GalaxyRefurb\firmware\&lt;MODEL&gt;</b>.</p>
-    <h3>Locked phones</h3>
-    <p>Phones locked to a store's Knox account or a previous Google/Samsung account can't be unlocked by software. They're marked <b>Return to seller</b> with the IMEI so the seller can release them.</p>
-    <h3>Something failed?</h3>
-    <p>The red card explains what happened and what to do, and shows the log lines. Full logs are under <b>Logs</b> (top right). Send one if you need help.</p>
-  </section></div>
-</div>
+      <div class="col">
+        <div id="actionHost"></div>
+        <div id="result"></div>
+        <div class="panel">
+          <div class="panel-h"><h2>Progress</h2><span class="meta" id="stepCount"></span></div>
+          <ul class="steps" id="steps"></ul>
+        </div>
+        <details class="panel activity" id="activity"><summary><svg class="i"><use href="#i-chev"/></svg>Activity log</summary><pre class="code" id="logpre"></pre></details>
+      </div>
+    </div>
+  </section>
 
-<details class="activity" id="activity"><summary>Activity log</summary><pre id="logpre"></pre></details>
-<div id="promptHost"></div>
+  <section class="page" id="v-history">
+    <div class="head">
+      <h1>History</h1><span class="sp"></span>
+      <div class="tools">
+        <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="hsearch" placeholder="Search model, serial, IMEI" autocomplete="off"></label>
+        <div class="seg" id="hfilter"><button class="on" data-f="all">All</button><button data-f="g">Ready</button><button data-f="a">Return</button><button data-f="r">Attention</button></div>
+        <button class="btn" data-open="inventory">Open in Excel</button>
+      </div>
+    </div>
+    <div class="panel stats" id="histStats"></div>
+    <div id="hlist"></div>
+  </section>
+
+  <section class="page" id="v-help">
+    <div class="head"><h1>Help</h1></div>
+    <div class="help">
+      <h2>How it works</h2>
+      <p>Plug in a phone. When it stands up and glows, press Start. Relist works through ten steps and ticks each one off. When it needs you, an action card appears at the top with exactly what to do, and usually moves on by itself once it sees you've done it.</p>
+      <h2>Samsung USB driver</h2>
+      <p>Windows needs Samsung's USB driver once per PC. Get it from <a href="#" data-url="https://developer.samsung.com/android-usb-driver">developer.samsung.com/android-usb-driver</a>, run it, then replug the phone.</p>
+      <h2>Firmware</h2>
+      <p>Official firmware downloads from Samsung automatically, 5 to 12 GB the first time for each model, then it's reused. To add it by hand, put the official zip in Documents\GalaxyRefurb\firmware\&lt;model&gt;.</p>
+      <h2>Locked phones</h2>
+      <p>Phones locked to a store's Knox account or to a previous Google or Samsung account can't be unlocked by software. Relist marks them Return to seller with the IMEI, so the seller can release them.</p>
+      <h2>Something failed?</h2>
+      <p>The card explains what happened, why, and what to do, with the log lines. Use Copy details to send it to someone. Full logs are under Logs in the sidebar.</p>
+    </div>
+  </section>
+</main>
+
 <div class="sr" aria-live="polite" id="announce"></div>
 
 <script>
 const $ = s => document.querySelector(s);
-let V = -1, S = null, promptId = null, stepEls = {}, jobKey = null, resultShown = null, view = "refurb";
-const ICON = {pending:"", running:"", done:"✓", warn:"!", failed:"✕", blocked:"✕", skipped:"–"};
+let V = -1, S = null, promptId = null, stepEls = {}, jobKey = null, resultShown = null, view = "bench";
+let histRows = [], hFilter = "all";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const icon = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
+const PATHS = {check:"M5 12.5l4.5 4.5L19 7.5", bang:"M12 6v7.5M12 17.5h.01", x:"M6.5 6.5l11 11M17.5 6.5l-11 11", minus:"M6.5 12h11"};
+const MARK = {done:"check", warn:"bang", failed:"x", blocked:"x", skipped:"minus"};
+const markSVG = st => MARK[st] ? `<svg class="i" viewBox="0 0 24 24"><path d="${PATHS[MARK[st]]}"/></svg>` : "";
+
+/* ---------- sound + alerts ---------- */
 let muted = false;
 try { muted = localStorage.getItem("gr-muted") === "1"; } catch(e) {}
 let actx = null;
@@ -320,17 +429,18 @@ function chime(kind){
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = "sine"; o.frequency.value = f;
       const t = actx.currentTime + i*0.16;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.35);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.35);
       o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.4);
     });
   }catch(e){}
 }
 function setMute(m){ muted = m; try{ localStorage.setItem("gr-muted", m?"1":"0"); }catch(e){}
-  $("#muteBtn").textContent = m ? "🔕 Sound off" : "🔔 Sound on"; }
+  $("#muteBtn").setAttribute("aria-checked", m ? "false" : "true"); }
 const fmtDur = s => s==null ? "" : (s < 60 ? `${s}s` : `${Math.floor(s/60)}m ${String(s%60).padStart(2,"0")}s`);
 function announce(t){ $("#announce").textContent = t; }
 const post = (u, b) => fetch(u, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>({}));
 
+/* ---------- state loop ---------- */
 async function loop(){
   while(true){
     try{
@@ -340,70 +450,116 @@ async function loop(){
   }
 }
 
+function swapLayout(working){
+  if(document.body.classList.contains("working") === working) return;
+  const fn = ()=>document.body.classList.toggle("working", working);
+  if(document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(fn);
+  else fn();
+}
+
 function render(s){
-  const job = s.job, dev = s.device || {};
-  document.body.classList.toggle("working", !!job);
-  document.body.classList.toggle("has-prompt", !!s.prompt);
+  const job = s.job;
+  swapLayout(!!job);
   document.body.classList.toggle("done-pass", !!(job && job.result && job.result.status==="pass"));
-  document.title = s.prompt ? "● Your turn - Galaxy Refurb" : (job && job.running ? "Working… - Galaxy Refurb" : "Galaxy Refurb");
-  if(job){
-    const n = job.steps.length, d = job.steps.filter(x=>["done","warn"].includes(x.status)).length;
-    $("#bar").style.width = (job.result && job.result.status==="pass" ? 100 : Math.round(d*100/n)) + "%";
-  }
-  $("#verifyBtn").disabled = dev.state !== "adb";
-  $("#verifyBtn").style.visibility = dev.state === "adb" ? "visible" : "hidden";
-  renderStage(dev, job, s);
+  document.title = s.prompt ? "● Your turn · Relist" : (job && job.running ? "Working… · Relist" : "Relist");
+  $("#ver").textContent = `Relist ${s.app.version}`;
+  renderDevice(s.device || {}, job, s);
   renderSteps(job);
   renderPrompt(s.prompt);
   renderResult(job);
   $("#logpre").textContent = (s.log||[]).map(l=>`${l.t}  ${l.msg}`).join("\n");
   $("#logpre").scrollTop = 1e9;
   const running = job && job.steps.find(x=>x.status==="running");
-  $("#stopBtn").classList.toggle("allowed", !!(job && job.running && !(running && running.key==="flash")));
+  $("#stopBtn").hidden = !(job && job.running && !(running && running.key==="flash"));
   const tw = [];
-  if(!s.tools.adb) tw.push("adb is missing - re-run the installer.");
-  if(!s.tools.samloader) tw.push("samloader is missing - firmware must be added by hand and flashed with Odin.");
+  if(!s.tools.adb) tw.push("adb is missing. Re-run the installer.");
+  if(!s.tools.samloader) tw.push("samloader is missing: firmware must be added by hand and flashed with Odin.");
   $("#toolsWarn").textContent = tw.join(" ");
+  if(job){
+    const n = job.steps.length, d = job.steps.filter(x=>["done","warn"].includes(x.status)).length;
+    $("#bar").style.width = (job.result && job.result.status==="pass" ? 100 : Math.round(d*100/n)) + "%";
+    $("#progWrap").hidden = false;
+    const idx = job.steps.findIndex(x=>x.status==="running");
+    $("#stepCount").textContent = job.result ? `${d} of ${n} complete` : `Step ${idx>=0?idx+1:d} of ${n}`;
+  } else { $("#progWrap").hidden = true; }
+  if(view==="bench" && !job) renderBenchStats();
 }
 
-function renderStage(dev, job, s){
-  const st = $("#stage");
+const DEV = {
+  none:{pill:"Waiting", cls:"", dot:""},
+  samsung_no_debug:{pill:"Connected", cls:"warn", dot:"warn"},
+  no_driver:{pill:"Driver needed", cls:"bad", dot:"bad"},
+  unauthorized:{pill:"Waiting for Allow", cls:"warn", dot:"warn"},
+  adb:{pill:"Connected", cls:"ok", dot:"ok"},
+  download:{pill:"Download mode", cls:"info", dot:"ok"},
+};
+
+function renderDevice(dev, job, s){
+  const el = $("#device");
   const connected = !!job || ["adb","download","unauthorized","samsung_no_debug","no_driver"].includes(dev.state);
-  st.classList.toggle("connected", connected);
-  const ready = !job && ["adb","download","unauthorized","samsung_no_debug"].includes(dev.state);
-  st.classList.toggle("ready", ready);
-  st.classList.toggle("driver", !job && dev.state==="no_driver");
+  el.classList.toggle("connected", connected);
   const res = job && job.result;
-  const attn = (!job && ["unauthorized","samsung_no_debug","no_driver"].includes(dev.state)) || (job && s.prompt && !res);
-  st.classList.toggle("attn", !!attn);
-  st.classList.toggle("pass", !!(res && res.status==="pass"));
-  st.classList.toggle("fail", !!(res && res.status!=="pass"));
+  el.classList.toggle("attn", !!((!job && ["unauthorized","samsung_no_debug","no_driver"].includes(dev.state)) || (job && s.prompt && !res)));
+  el.classList.toggle("pass", !!(res && res.status==="pass"));
+  el.classList.toggle("fail", !!(res && res.status!=="pass"));
+
+  const d = DEV[dev.state] || DEV.none;
+  $("#devPill").className = "pill " + d.cls; $("#devPillText").textContent = d.pill;
   $("#devLabel").textContent = dev.label || "Plug in a phone";
-  $("#devHint").textContent = dev.hint || "";
-  // phone screen
-  let m = dev.model || "", sub = "";
+  $("#devHint").textContent = dev.hint || "Use a USB data cable and unlock the phone.";
+  const ready = !job && ["adb","download","unauthorized","samsung_no_debug"].includes(dev.state);
+  $("#startBtn").disabled = !ready;
+  $("#verifyBtn").hidden = !(!job && dev.state === "adb");
+  $("#driverBtn").hidden = !(!job && dev.state === "no_driver");
+
+  const side = $("#sideDev");
+  side.querySelector(".dot").className = "dot " + (job ? (s.prompt ? "warn" : "ok") : d.dot);
+  side.querySelector(".lbl").textContent = job ? ((job.phone && job.phone.model) || "Working") : (dev.state==="none" ? "No phone" : (dev.model || d.pill));
+  $("#navBench").textContent = job && job.running ? "1 active" : "";
+
+  let m = dev.model || "", sub = "", ic = "";
   if(job){
     m = (job.phone && job.phone.model) || m || "Galaxy";
     const run = job.steps.find(x=>x.status==="running");
-    if(res){ sub = res.title; $("#scrModel").innerHTML = `<div class="big">${res.status==="pass"?"✓":"✕"}</div>${esc(m)}`; $("#scrSub").textContent = sub; return; }
-    sub = s.prompt ? "Needs you →" : (run ? run.title + "…" : "Working…");
+    if(res){
+      const k = res.status==="pass" ? ["check","var(--ok)","#06210f"] : res.status==="return" ? ["return","var(--warn)","#2b1a00"] : ["x","var(--bad)","#2b0705"];
+      ic = `<div class="big" style="background:${k[1]};color:${k[2]}">${icon(k[0])}</div>`;
+      sub = res.title;
+    } else sub = s.prompt ? "Needs you" : (run ? run.title + "…" : "Working…");
   } else {
     sub = {adb:"Connected", download:"Download mode", unauthorized:"Tap Allow", samsung_no_debug:"Connected", no_driver:"Driver needed"}[dev.state] || "";
     if(!m && connected) m = "Galaxy";
   }
+  $("#scrIcon").innerHTML = ic;
   $("#scrModel").textContent = m;
   $("#scrSub").textContent = sub;
+
+  if(job){
+    const p = job.phone || {};
+    $("#benchTitle").textContent = p.model ? p.model : (job.mode==="verify" ? "Final checks" : "Refurbishing");
+    $("#devModel").textContent = job.mode==="verify" ? "Final checks only" : "Refurbishing";
+    const p2 = $("#devPill2");
+    if(res){ p2.className = "pill " + ({pass:"ok", return:"warn", stopped:""}[res.status] ?? "bad"); p2.textContent = {pass:"Ready to sell", return:"Return to seller", stopped:"Stopped"}[res.status] || "Needs attention"; }
+    else if(s.prompt){ p2.className = "pill warn"; p2.textContent = "Needs you"; }
+    else { p2.className = "pill ok"; p2.innerHTML = `<span class="dot ok"></span>Connected`; }
+    const rows = [["Model",p.model],["Serial",p.serial],["Region",p.region],["IMEI",p.imei],["Firmware",p.firmware],["Android",p.android],["Battery",p.battery]]
+      .filter(([,v])=>v).map(([k,v])=>`<div class="fact"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
+    if($("#facts").dataset.h !== rows){ $("#facts").innerHTML = rows; $("#facts").dataset.h = rows; }
+  } else {
+    $("#benchTitle").textContent = "Bench";
+  }
+  tickClock();
 }
 
 function renderSteps(job){
   const ul = $("#steps");
-  if(!job){ ul.innerHTML=""; stepEls={}; jobKey=null; $("#chips").innerHTML=""; return; }
+  if(!job){ ul.innerHTML=""; stepEls={}; jobKey=null; return; }
   if(jobKey !== job.started){
     jobKey = job.started; ul.innerHTML=""; stepEls={};
     job.steps.forEach((st,i)=>{
       const li = document.createElement("li");
-      li.className = "step pending"; li.style.animationDelay = (0.08*i+0.25)+"s";
-      li.innerHTML = `<div class="ic"><span>${i+1}</span></div><div><div class="t">${esc(st.title)}</div><div class="d"></div></div><ul class="checks"></ul>`;
+      li.className = "step pending"; li.style.animationDelay = (0.06*i+0.2)+"s";
+      li.innerHTML = `<div class="mark"><span>${i+1}</span></div><div><div class="t">${esc(st.title)}</div><div class="d"></div></div><span class="dur"></span><ul class="checks"></ul>`;
       ul.appendChild(li); stepEls[st.key] = {li, n:i+1, checks:0, status:"pending"};
     });
   }
@@ -412,80 +568,76 @@ function renderSteps(job){
     if(e.status !== st.status){
       if(e.status !== "pending" || st.status !== "running") announce(`${st.title}: ${st.status}`);
       e.li.className = "step " + st.status; e.li.style.animationDelay = "0s";
-      e.li.querySelector(".ic").innerHTML = `<span>${ICON[st.status] || e.n}</span>`;
+      e.li.querySelector(".mark").innerHTML = MARK[st.status] ? markSVG(st.status) : `<span>${e.n}</span>`;
       e.status = st.status;
-      if(st.status==="running") e.li.scrollIntoView({behavior:"smooth", block:"nearest"});
+      if(st.status==="running" && !(S && S.prompt)) e.li.scrollIntoView({behavior:"smooth", block:"nearest"});
     }
     e.li.querySelector(".d").textContent = st.detail || "";
-    let du = e.li.querySelector(".dur");
-    if(st.dur != null){ if(!du){ du = document.createElement("span"); du.className="dur"; e.li.appendChild(du);} du.textContent = fmtDur(st.dur); }
+    e.li.querySelector(".dur").textContent = st.dur != null ? fmtDur(st.dur) : "";
     const cul = e.li.querySelector(".checks");
     for(let k=e.checks; k<st.checks.length; k++){
       const c = st.checks[k]; const li = document.createElement("li");
       li.className = "check " + c.status;
-      li.innerHTML = `<span class="ci">${ICON[c.status]||""}</span><span>${esc(c.title)}</span><span class="cd">${esc(c.detail)}</span>`;
+      li.innerHTML = `<span class="ci">${markSVG(c.status)}</span><span>${esc(c.title)}</span><span class="cd">${esc(c.detail)}</span>`;
       cul.appendChild(li);
     }
     e.checks = st.checks.length;
   });
-  const p = job.phone || {}, chips = [];
-  [["Model",p.model],["Serial",p.serial],["Region",p.region],["IMEI",p.imei],["Firmware",p.firmware],["Android",p.android],["Battery",p.battery]]
-    .forEach(([k,v])=>{ if(v) chips.push(`<span class="chip">${k}<b>${esc(v)}</b></span>`); });
-  const html = chips.join("");
-  if($("#chips").dataset.h !== html){ $("#chips").innerHTML = html; $("#chips").dataset.h = html; }
-  const verb = job.mode==="verify" ? "Final checks" : "Refurbishing";
-  $("#procTitle").textContent = p.model ? `${verb} · ${p.model}` : verb;
-  tickClock();
 }
 
-function diagHTML(d, cls){
+/* ---------- action card + diagnosis ---------- */
+function diagHTML(d){
   if(!d) return "";
-  return `<div class="diag ${d.severity==="return"?"return":""} ${cls||""}">
-    <h4>${esc(d.title)}</h4>
-    <div class="lbl">Why</div><div>${esc(d.cause)}</div>
-    <div class="lbl">What to do</div><ul>${(d.fix||[]).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
-    ${d.log && d.log.length ? `<details class="logs"><summary>Log lines (${d.log.length})</summary><pre class="loglines">${esc(d.log.join("\n"))}</pre></details>`:""}
-    <div class="btns" style="margin-top:10px"><button class="b ghost" data-copy="1">Copy details</button><span class="copied" hidden>Copied ✓</span></div>
+  return `<div class="diag">
+    <h4>Why</h4><div>${esc(d.cause)}</div>
+    <h4>What to do</h4><ul>${(d.fix||[]).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+    <div class="abtns" style="margin-top:0;align-items:center">
+      ${d.log && d.log.length ? `<details class="logs" style="flex-basis:100%"><summary>${icon("chev")}Log lines (${d.log.length})</summary><pre class="code">${esc(d.log.join("\n"))}</pre></details>`:""}
+      <button class="btn quiet" data-copy="1">${icon("copy")}Copy details</button><span class="copied" hidden>Copied</span>
+    </div>
   </div>`;
 }
+const BSTYLE = {primary:"primary", good:"primary", bad:"danger", ghost:""};
 
 function renderPrompt(p){
-  const host = $("#promptHost");
+  const host = $("#actionHost");
   if(!p){ if(promptId!==null){ host.innerHTML=""; promptId=null; } return; }
   if(p.id === promptId) return;
   promptId = p.id;
   chime(p.diagnosis ? "fail" : "attn");
-  const btns = (p.options||[]).map(o=>`<button class="b ${o.style||""}" data-v="${esc(o.value)}">${esc(o.label)}</button>`).join("");
-  const kick = p.diagnosis ? (p.diagnosis.severity==="return" ? "Can't continue" : "Problem found") : "Your turn";
-  host.innerHTML = `<div class="prompt">
-    <div class="kicker" style="${p.diagnosis?'color:var(--red)':''}"><i style="${p.diagnosis?'background:var(--red)':''}"></i>${kick}</div>
-    <h3>${esc(p.title)}</h3>
-    ${p.text?`<p>${esc(p.text)}</p>`:""}
-    ${p.diagnosis?diagHTML(p.diagnosis):""}
-    ${p.steps.length?`<ol>${p.steps.map((x,i)=>`<li style="animation-delay:${.05*i+.15}s">${esc(x)}</li>`).join("")}</ol>`:""}
-    ${p.link?`<div class="btns"><button class="b" data-url="${esc(p.link.url)}">${esc(p.link.label)} ↗</button></div>`:""}
-    ${p.kind==="text"?`<input class="inp" id="pin" placeholder="${esc(p.placeholder)}" autocomplete="off">${p.error?`<div class="err">${esc(p.error)}</div>`:""}`:""}
+  const problem = !!p.diagnosis;
+  const opts = (p.options||[]);
+  const hasPrimary = opts.some(o=>o.style==="primary"||o.style==="good");
+  const btns = opts.map((o,i)=>`<button class="btn ${BSTYLE[o.style]??""} ${(!hasPrimary && i===0 && p.kind!=="text")?"primary":""}" data-v="${esc(o.value)}">${esc(o.label)}</button>`).join("");
+  host.innerHTML = `<div class="panel action ${problem?"problem":""}"><div class="action-b">
+    <div class="action-top"><div class="aicon">${icon(problem?"alert":"hand")}</div>
+      <div style="min-width:0;flex:1"><h3>${esc(p.title)}</h3>${p.text?`<p>${esc(p.text)}</p>`:""}</div></div>
+    ${problem?diagHTML(p.diagnosis):""}
+    ${p.steps.length?`<ol class="instr">${p.steps.map((x,i)=>`<li style="animation-delay:${.05*i+.1}s">${esc(x)}</li>`).join("")}</ol>`:""}
+    ${p.kind==="text"?`<input class="field" id="pin" placeholder="${esc(p.placeholder)}" autocomplete="off">${p.error?`<div class="err">${esc(p.error)}</div>`:""}`:""}
     ${p.waiting?`<div class="waiting"><span class="dots"><i></i><i></i><i></i></span>${esc(p.waiting)}</div>`:""}
-    <div class="btns">${p.kind==="text"?`<button class="b primary" data-submit="1">Continue</button>`:""}${btns}${p.kind==="steps" && !btns && !p.waiting?`<button class="b primary" data-v="done">Done</button>`:""}</div>
-  </div>`;
+    <div class="abtns">${p.kind==="text"?`<button class="btn primary" data-submit="1">Continue</button>`:""}${p.link?`<button class="btn" data-url="${esc(p.link.url)}">${esc(p.link.label)}${icon("ext")}</button>`:""}${btns}${p.kind==="steps" && !opts.length && !p.waiting?`<button class="btn primary" data-v="done">Done</button>`:""}</div>
+  </div></div>`;
   const inp = $("#pin");
   if(inp){ inp.focus(); inp.addEventListener("keydown", e=>{ if(e.key==="Enter") submit(inp.value); }); }
-  else { const first = host.querySelector(".b.primary[data-v], .b.good[data-v], .b[data-v]"); first && first.focus({preventScroll:true}); }
+  else { const first = host.querySelector(".btn.primary[data-v]") || host.querySelector(".btn[data-v]"); first && first.focus({preventScroll:true}); }
   host.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>submit(b.dataset.v));
   host.querySelectorAll("[data-submit]").forEach(b=>b.onclick=()=>submit(inp.value));
+  $("#content").scrollTo({top:0, behavior:"smooth"});
   function submit(v){ host.querySelectorAll("button").forEach(b=>b.disabled=true); post("/api/answer",{id:p.id, value:v}); }
 }
 
 function diagText(d){
   const p = (S && S.job && S.job.phone) || {};
-  return [`Galaxy Refurb ${S && S.app.version}`, `Phone: ${p.model||"?"}  serial ${p.serial||"?"}  region ${p.region||"?"}  firmware ${p.firmware||"?"}`,
+  return [`Relist ${S && S.app.version}`, `Phone: ${p.model||"?"}  serial ${p.serial||"?"}  region ${p.region||"?"}  firmware ${p.firmware||"?"}`,
     `Problem: ${d.title} [${d.code}]`, `Why: ${d.cause}`, "What to do:", ...(d.fix||[]).map(f=>" - "+f),
     "Log lines:", ...(d.log||[])].join("\n");
 }
 function findDiag(el){
-  if(el.closest("#promptHost")) return S && S.prompt && S.prompt.diagnosis;
+  if(el.closest("#actionHost")) return S && S.prompt && S.prompt.diagnosis;
   return S && S.job && S.job.result && S.job.result.diagnosis;
 }
+
 function renderResult(job){
   const host = $("#result");
   const res = job && job.result;
@@ -493,17 +645,20 @@ function renderResult(job){
   if(key === resultShown) return;
   resultShown = key;
   if(!res){ host.innerHTML=""; return; }
-  const icon = {pass:"✓", fail:"✕", return:"↩", stopped:"■"}[res.status] || "!";
   chime(res.status==="pass" ? "pass" : (res.status==="stopped" ? "" : "fail"));
   const took = job.ended ? fmtDur(Math.round(job.ended - job.started)) : "";
-  host.innerHTML = `<div class="result ${res.status}">
-    <div class="head"><div class="badge">${icon}</div><div><h3>${esc(res.title)}</h3><div class="sub">${esc([res.detail, took && "took " + took].filter(Boolean).join(" · "))}</div></div></div>
-    ${diagHTML(res.diagnosis)}
-    <div class="btns"><button class="b primary" id="nextBtn">Next phone</button><button class="b ghost" data-open="logs">Open logs</button></div>
-    <div class="sub" style="margin-top:10px">Tip: just unplug this phone and plug in the next - it starts fresh automatically.</div>
-  </div>`;
+  const ic = {pass:"check", fail:"x", return:"return", stopped:"stop"}[res.status] || "bang";
+  host.innerHTML = `<div class="panel result ${res.status}"><div class="result-b">
+    <div class="rbadge">${icon(ic)}</div>
+    <div style="flex:1;min-width:0">
+      <h3>${esc(res.title)}</h3>
+      <div class="sub">${esc([res.detail, took && "took " + took].filter(Boolean).join(" · "))}</div>
+      ${diagHTML(res.diagnosis)}
+      <div class="abtns"><button class="btn primary" id="nextBtn">Next phone</button><button class="btn" data-open="logs">Open logs</button></div>
+      <div class="tip">Or just unplug this phone and plug in the next. Relist starts fresh by itself.</div>
+    </div></div></div>`;
   $("#nextBtn").onclick = ()=>post("/api/next");
-  setTimeout(()=>host.scrollIntoView({behavior:"smooth", block:"end"}), 300);
+  $("#content").scrollTo({top:0, behavior:"smooth"});
 }
 
 function tickClock(){
@@ -514,57 +669,86 @@ function tickClock(){
 }
 setInterval(tickClock, 1000);
 
-/* ---------- history ---------- */
+/* ---------- history + stats ---------- */
 const RES = r => {
   const f = (r.final_result||"").toUpperCase();
-  if(f.startsWith("PASS")) return ["g","Ready to sell"];
-  if(f.includes("RETURN") || f.includes("LOCKED")) return ["a","Return to seller"];
-  if(f.includes("FAIL") || f.includes("ERROR")) return ["r","Needs attention"];
-  if(f) return ["n", f.replace(/_/g," ").toLowerCase()];
-  return ["n","In progress"];
+  if(f.startsWith("PASS")) return ["g","Ready to sell","ok"];
+  if(f.includes("RETURN") || f.includes("LOCKED")) return ["a","Return to seller","warn"];
+  if(f.includes("FAIL") || f.includes("ERROR")) return ["r","Needs attention","bad"];
+  if(f) return ["n", f.replace(/_/g," ").toLowerCase(), ""];
+  return ["n","In progress",""];
 };
-async function loadHistory(){
-  const {rows=[]} = await fetch("/api/inventory").then(r=>r.json()).catch(()=>({}));
+function statsHTML(rows, today){
   const c = {g:0,a:0,r:0};
   rows.forEach(r=>{ const k = RES(r)[0]; if(k in c) c[k]++; });
-  $("#history").innerHTML = `
-    <div class="ph"><h2>History</h2><span class="meta">${rows.length} phone${rows.length===1?"":"s"}</span>
-      <span class="spacer"></span><button class="b ghost" data-open="inventory">Open in Excel</button></div>
-    <div class="stats">
-      <div class="stat g"><div class="n">${c.g}</div><div class="l">Ready to sell</div></div>
-      <div class="stat a" style="animation-delay:.06s"><div class="n">${c.a}</div><div class="l">Return to seller</div></div>
-      <div class="stat r" style="animation-delay:.12s"><div class="n">${c.r}</div><div class="l">Needs attention</div></div>
-    </div>
-    ${rows.length ? `<table><thead><tr><th>When</th><th>Model</th><th>Serial</th><th>IMEI</th><th>Result</th><th>Notes</th></tr></thead><tbody>
-      ${rows.map(r=>{const [k,l]=RES(r); return `<tr><td>${esc(r.updated)}</td><td>${esc(r.model)}</td><td>${esc(r.serial)}</td><td>${esc(r.imei)}</td><td><span class="pill ${k}">${l}</span></td><td class="notes">${esc(r.notes)}</td></tr>`}).join("")}
-    </tbody></table>` : `<p style="color:var(--muted)">No phones yet. They'll appear here as you go.</p>`}`;
+  return `<div class="stat"><div class="l">${today ? "Phones today" : "All phones"}</div><div class="n">${rows.length}</div></div>
+    <div class="stat"><div class="l">Ready to sell</div><div class="n">${c.g}</div></div>
+    <div class="stat"><div class="l">Return to seller</div><div class="n">${c.a}</div></div>
+    <div class="stat"><div class="l">Needs attention</div><div class="n">${c.r}</div></div>`;
+}
+let statsAt = 0;
+async function fetchRows(){ const j = await fetch("/api/inventory").then(r=>r.json()).catch(()=>({})); return (j.rows||[]).filter(r=>r.serial); }
+async function renderBenchStats(){
+  if(Date.now() - statsAt < 4000) return; statsAt = Date.now();
+  const rows = await fetchRows();
+  const today = new Date().toISOString().slice(0,10);
+  $("#benchStats").innerHTML = statsHTML(rows.filter(r=>(r.updated||"").startsWith(today)), true);
+  $("#navHist").textContent = rows.length ? rows.length : "";
+}
+async function loadHistory(){
+  histRows = await fetchRows();
+  $("#histStats").innerHTML = statsHTML(histRows, false);
+  drawHistory();
+}
+function drawHistory(){
+  const q = $("#hsearch").value.trim().toLowerCase();
+  const rows = histRows.filter(r=> (hFilter==="all" || RES(r)[0]===hFilter) &&
+    (!q || [r.model,r.serial,r.imei,r.notes].join(" ").toLowerCase().includes(q)));
+  if(!histRows.length){ $("#hlist").innerHTML = `<div class="panel empty"><b>No phones yet</b>Every phone you run appears here with its result, so you know what to list and what to send back.</div>`; return; }
+  if(!rows.length){ $("#hlist").innerHTML = `<div class="panel empty"><b>No matches</b>Try a different search or filter.</div>`; return; }
+  const groups = {};
+  rows.forEach(r=>{ const d=(r.updated||"").slice(0,10)||"Undated"; (groups[d]=groups[d]||[]).push(r); });
+  $("#hlist").innerHTML = Object.entries(groups).map(([d,rs])=>{
+    const label = d==="Undated" ? d : new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short", year:"numeric"});
+    return `<div class="day">${label}</div><div class="panel rows">${rs.map(r=>{const [,l,cls]=RES(r); return `<div class="hrow">
+      <span class="time">${esc((r.updated||"").slice(11,16))}</span>
+      <span class="model">${esc(r.model||"?")}</span>
+      <span class="sub" title="${esc(r.notes)}">${esc(r.serial)}${r.notes?" · "+esc(r.notes):""}</span>
+      <span class="imei">${esc(r.imei||"")}</span>
+      <span><span class="pill ${cls}">${l}</span></span></div>`}).join("")}</div>`;
+  }).join("");
 }
 
 /* ---------- wiring ---------- */
 document.addEventListener("click", e=>{
-  const o = e.target.closest("[data-open]"); if(o){ post("/api/open",{what:o.dataset.open}); }
-  const u = e.target.closest("[data-url]"); if(u){ e.preventDefault(); post("/api/open-url",{url:u.dataset.url}); }
-  const t = e.target.closest(".tab");
-  if(t){
-    view = t.dataset.view;
-    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===t));
-    document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on", x.id==="v-"+view));
+  const o = e.target.closest("[data-open]"); if(o){ post("/api/open",{what:o.dataset.open}); return; }
+  const u = e.target.closest("[data-url]"); if(u){ e.preventDefault(); post("/api/open-url",{url:u.dataset.url}); return; }
+  const n = e.target.closest(".nav[data-view]");
+  if(n){
+    view = n.dataset.view;
+    document.querySelectorAll(".nav[data-view]").forEach(x=>x.classList.toggle("on", x===n));
+    document.querySelectorAll(".page").forEach(x=>x.classList.toggle("on", x.id==="v-"+view));
     if(view==="history") loadHistory();
+    if(view==="bench"){ statsAt = 0; renderBenchStats(); }
+  }
+  const f = e.target.closest("#hfilter button");
+  if(f){ hFilter = f.dataset.f; document.querySelectorAll("#hfilter button").forEach(b=>b.classList.toggle("on", b===f)); drawHistory(); }
+  const c = e.target.closest("[data-copy]");
+  if(c){
+    const d = findDiag(c); if(!d) return;
+    const done = ()=>{ const s = c.nextElementSibling; if(s){ s.hidden = false; setTimeout(()=>s.hidden = true, 2000); } };
+    (navigator.clipboard ? navigator.clipboard.writeText(diagText(d)) : Promise.reject()).then(done).catch(()=>{
+      const ta = document.createElement("textarea"); ta.value = diagText(d); document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(err){} ta.remove(); });
   }
 });
+$("#hsearch").addEventListener("input", drawHistory);
 $("#startBtn").onclick = ()=>{ chime(""); post("/api/start", {mode:"full"}); };
 $("#verifyBtn").onclick = ()=>post("/api/start", {mode:"verify"});
+$("#stopBtn").onclick = ()=>{ if(confirm("Stop working on this phone? You can run it again from the start.")) post("/api/cancel"); };
 $("#muteBtn").onclick = ()=>setMute(!muted);
 setMute(muted);
-document.addEventListener("click", e=>{
-  const c = e.target.closest("[data-copy]"); if(!c) return;
-  const d = findDiag(c); if(!d) return;
-  const done = ()=>{ const s = c.nextElementSibling; if(s){ s.hidden = false; setTimeout(()=>s.hidden = true, 2000); } };
-  (navigator.clipboard ? navigator.clipboard.writeText(diagText(d)) : Promise.reject()).then(done).catch(()=>{
-    const ta = document.createElement("textarea"); ta.value = diagText(d); document.body.appendChild(ta); ta.select();
-    try{ document.execCommand("copy"); done(); }catch(err){} ta.remove(); });
-});
-$("#stopBtn").onclick = ()=>{ if(confirm("Stop working on this phone?")) post("/api/cancel"); };
+renderBenchStats();
 loop();
 </script>
 </body>
