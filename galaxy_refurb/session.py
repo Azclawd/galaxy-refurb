@@ -61,6 +61,11 @@ class Session:
             self.device = status
             self._bump()
 
+    def set_app(self, **fields) -> None:
+        with self._cond:
+            self.app.update(fields)
+            self._bump()
+
     def add_log(self, msg: str, level: str = "info") -> None:
         log(f"[{level}] {msg}")
         with self._cond:
@@ -107,7 +112,11 @@ class Session:
     def add_check(self, key: str, title: str, status: str, detail: str = "") -> None:
         """A sub-check under a step, e.g. 'No store apps' ✓."""
         with self._cond:
-            self._step(key)["checks"].append({"title": title, "status": status, "detail": detail})
+            checks = self._step(key)["checks"]
+            item = {"title": title, "status": status, "detail": detail}
+            if item in checks:      # e.g. a Retry re-entering Download mode
+                return
+            checks.append(item)
             self._bump()
 
     def set_phone(self, **fields: str) -> None:

@@ -6,7 +6,7 @@ import datetime as _dt
 from pathlib import Path
 
 COLUMNS = ["updated", "serial", "model", "region", "imei", "firmware_before", "triage_verdict",
-           "imei_check", "final_result", "notes", "log_file"]
+           "imei_check", "final_result", "notes", "log_file", "grade", "storage", "battery", "duration_min"]
 
 
 def load(path: Path) -> list[dict[str, str]]:

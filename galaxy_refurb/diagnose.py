@@ -104,7 +104,9 @@ def diagnose_download(lines: list[str]) -> Diagnosis:
 def diagnose_flash(lines: list[str]) -> Diagnosis:
     text = "\n".join(lines)
     log = relevant_lines(lines)
-    if _has(text, r"md5", r"checksum"):
+    # Filenames end in .tar.md5, so "md5" alone means nothing: need a failure word next to it.
+    if _has(text, r"(md5|checksum)\W{0,3}\w*\W{0,3}(mismatch|fail|invalid|incorrect|bad|error)",
+            r"(mismatch|invalid|bad|failed)\W{0,3}\w*\W{0,3}(md5|checksum)"):
         return Diagnosis("CORRUPT_FIRMWARE", "Firmware file is damaged",
                          "A checksum didn't match - the download or unzip was corrupted.",
                          ["Delete this model's folder in Documents\\GalaxyRefurb\\firmware.",

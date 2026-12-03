@@ -84,13 +84,13 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .bench{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
 body.working .bench{grid-template-columns:360px 1fr}
 body.working #benchStats{display:none}
-.device{position:relative;display:flex;flex-direction:column;align-items:center;padding:30px 24px 34px;min-height:560px;justify-content:center;overflow:hidden;
+.device{position:relative;display:flex;flex-direction:column;align-items:center;padding:30px 24px 34px;min-height:500px;justify-content:center;overflow:hidden;
   background:linear-gradient(180deg,var(--g2),#202022)}
 body.working .device{min-height:0;padding:18px 20px 18px;justify-content:flex-start;position:sticky;top:0}
 
 /* the phone */
-.stage{position:relative;width:340px;height:380px;display:grid;place-items:center}
-body.working .stage{width:300px;height:320px;margin-bottom:4px}
+.stage{--ph:324px;position:relative;width:340px;height:390px;display:grid;place-items:center}
+body.working .stage{--ph:272px;width:300px;height:320px;margin-bottom:4px}
 .phone{position:relative;z-index:2;width:160px;height:324px;border-radius:31px;padding:6px;
   background:linear-gradient(155deg,#3c3c41,#1d1d20 48%,#2c2c30);
   box-shadow:0 0 0 1px #4a4a50 inset,0 18px 40px -12px #000000c0;
@@ -115,23 +115,57 @@ body.working .scr .m{font-size:13px}
 body.working .halo{width:250px;height:350px;margin:-175px 0 0 -125px}
 .pulse{position:absolute;z-index:1;left:50%;top:50%;width:182px;height:346px;margin:-173px 0 0 -91px;border-radius:38px;border:1.5px solid var(--glow);opacity:0;pointer-events:none}
 body.working .pulse{width:156px;height:294px;margin:-147px 0 0 -78px;border-radius:33px}
+.cable{position:absolute;z-index:1;left:50%;top:50%;width:16px;height:76px;margin-left:-8px;opacity:0;
+  transform:translateY(240px);transition:transform .55s var(--ease),opacity .4s ease}
+.cable::before{content:"";position:absolute;left:0;top:0;width:16px;height:30px;border-radius:5px 5px 4px 4px;background:linear-gradient(90deg,#8b8b92,#d0d0d6 45%,#9a9aa1)}
+.cable::after{content:"";position:absolute;left:5px;top:28px;width:6px;height:22px;border-radius:3px;background:linear-gradient(#3a3a3e,transparent)}
+.device:not(.connected) .cable{opacity:.5;transform:translateY(108px)}
+.device.connected .cable{opacity:1;transform:translateY(calc(var(--ph) / 2 - 4px));transition-delay:.75s,.6s}
+.spark{position:absolute;z-index:3;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(closest-side,#ffffff,#9cc0ff 40%,transparent);transform:translateY(calc(var(--ph) / 2)) scale(.2)}
+.device.connected .spark{animation:spark .7s ease-out 1.1s both}
+@keyframes spark{0%{opacity:0;transform:translateY(calc(var(--ph) / 2)) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--ph) / 2)) scale(1.6)}}
+body.working .cable,body.working .spark{display:none}
+.burst{position:absolute;z-index:3;left:50%;top:45%;width:0;height:0;pointer-events:none}
+.burst i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--ok);opacity:0;animation:fly 1s var(--ease) forwards}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
+.device.pass .wall{background:linear-gradient(170deg,#1f5a37 0%,#163322 55%,#0f1a13 100%)}
+.device.ret .phone{transform:rotate(-7deg) scale(.97)!important}
+.device.ret .wall{background:linear-gradient(170deg,#6a4a14 0%,#38270c 55%,#1b1308 100%)}
+.device.fail:not(.ret) .wall{background:linear-gradient(170deg,#5e2420 0%,#341412 55%,#1a0b0a 100%)}
+.device.failnow .phone{animation:pshake .5s ease}
+@keyframes pshake{20%{translate:-6px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+.scr .big svg path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .6s var(--ease) .25s forwards}
+.live{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.ring{position:relative;width:62px;height:62px}
+.ring svg{width:62px;height:62px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4}
+.ring .bg{stroke:#ffffff22}.ring .fg{stroke:#8fb3ff;stroke-linecap:round;transition:stroke-dashoffset .7s var(--ease)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:650}
+.live .lt{font-weight:600;font-size:12px;line-height:1.25}
+.live .ld{font-size:10.5px;color:#c9d3ea;line-height:1.3;max-height:2.6em;overflow:hidden;padding:0 4px}
+.mini{width:78%;height:3px;border-radius:3px;background:#ffffff22;overflow:hidden}
+.mini i{display:block;height:100%;background:#8fb3ff;border-radius:3px;transition:width .6s var(--ease)}
+.mini.ind i{width:35%!important;animation:ind 1.3s ease-in-out infinite}
+@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 .shadow{position:absolute;bottom:96px;left:50%;width:170px;height:16px;margin-left:-85px;border-radius:50%;background:radial-gradient(closest-side,#00000090,transparent);transition:all .9s var(--ease)}
 body.working .shadow{display:none}
 /* connected: flip upright, centre, glow, pulse */
 .device.connected .phone{transform:none;filter:none;animation:none;box-shadow:0 0 0 1px #5a5a62 inset,0 24px 50px -14px #000000d0}
 .device.connected .wall,.device.connected .scr{opacity:1;transform:none}
-.device.connected .halo{opacity:1;animation:breathe 3s ease-in-out infinite}
-.device.connected .pulse{animation:ring 2.6s cubic-bezier(.2,.6,.3,1) infinite}
-.device.connected .pulse.p2{animation-delay:1.3s}
+.device.connected .halo{opacity:1;animation:breathe 3s ease-in-out infinite;transition-delay:1s}
+.device.connected .pulse{animation:ringp 2.6s cubic-bezier(.2,.6,.3,1) 1.1s infinite}
+.device.connected .pulse.p2{animation-delay:2.4s}
 .device.connected .shadow{bottom:10px;width:120px;margin-left:-60px;opacity:.7}
-@keyframes ring{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.17)}}
+@keyframes ringp{0%{opacity:.55;transform:scale(1);filter:blur(0)}100%{opacity:0;transform:scale(1.2);filter:blur(3px)}}
 @keyframes breathe{0%,100%{opacity:.6;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
 .device.attn{--glow:var(--warn)}
+.device.ret{--glow:var(--warn)}
 .device.pass{--glow:var(--ok)}
 .device.fail{--glow:var(--bad)}
 .device.fail .pulse{animation:none!important;opacity:.35}
 
-.devinfo{text-align:center;max-width:440px;margin-top:6px}
+.devinfo{text-align:center;max-width:440px;margin-top:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600;background:var(--g4);color:var(--text2)}
 .pill .dot{width:6px;height:6px;background:currentColor}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:#ff8a82}.pill.info{background:var(--accent-bg);color:var(--accent-hi)}
@@ -160,14 +194,14 @@ body.done-pass .progress i{background:var(--ok)}
 
 /* steps */
 .steps{list-style:none;margin:0;padding:6px 0}
-.step{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:start;padding:10px 18px;opacity:.5;transition:opacity .3s,background .3s;animation:rise .45s var(--ease) both}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:.5;transform:none}}
-.step.running,.step.done,.step.warn,.step.failed,.step.blocked,.step.skipped{opacity:1}
+.step{position:relative;z-index:1;display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:start;padding:10px 18px;transition:background .3s;animation:rise .45s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.step.pending .t{color:var(--text2);font-weight:500}
 .step.running{background:linear-gradient(90deg,var(--accent-bg),transparent 70%);animation:rise .45s var(--ease) both,stepPulse 2s ease-in-out infinite}
 @keyframes stepPulse{50%{background-color:#3d7bfd12}}
-.mark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);color:var(--text3);font-size:11px;font-weight:600;margin-top:1px}
+.mark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);color:var(--text2);background:var(--g2);font-size:11px;font-weight:600;margin-top:1px}
 .mark svg{width:13px;height:13px;stroke-width:2.6}
-.step.running .mark{border-color:var(--g5);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.step.running .mark{border:2px solid var(--g5);border-top-color:var(--accent);border-right-color:var(--accent);animation:spin .8s linear infinite}
 .step.running .mark span{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .step.done .mark{background:var(--ok);border-color:var(--ok);color:#06210f}
@@ -183,6 +217,9 @@ body.done-pass .progress i{background:var(--ok)}
 .step .d{color:var(--text2);font-size:12.5px;margin-top:1px}
 .step.running .d{color:var(--accent-hi)}
 .step .dur{color:var(--text3);font-size:12px;padding-top:3px}
+.rail{position:absolute;left:29px;top:16px;bottom:16px;width:2px;background:var(--g4);border-radius:2px;z-index:0}
+.rail i{display:block;width:100%;height:0;border-radius:2px;background:var(--ok);transition:height .7s var(--ease)}
+.stepwrap{position:relative}
 .checks{grid-column:2/4;list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-direction:column;gap:3px}
 .checks:empty{display:none}
 .check{display:grid;grid-template-columns:14px auto 1fr;gap:8px;align-items:center;font-size:12.5px;animation:rise2 .35s var(--ease) both}
@@ -272,6 +309,18 @@ details.activity pre{margin:0 18px 16px}
 
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
 
+.stat .n .of{font-size:13px;color:var(--text2);font-weight:400}
+.stat.batch{cursor:pointer}.stat.batch:hover .l{color:var(--text)}
+.bbar{height:3px;background:var(--g4);border-radius:3px;margin-top:8px;overflow:hidden}.bbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .7s var(--ease)}
+.bfield{width:64px;height:26px;margin-top:2px;background:var(--g1);border:1px solid var(--accent);border-radius:6px;color:var(--text);font:inherit;font-size:16px;padding:0 6px;outline:none}
+.recent{margin-top:16px}
+body.working .recent{display:none}
+.kbd{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 5px;border-radius:4px;border:1px solid #ffffff55;font-size:11px;color:#ffffffcc;margin-left:8px;font-weight:500}
+.update{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:8px 10px;border-radius:var(--r-sm);background:var(--accent-bg);color:var(--accent-hi);font-size:12.5px;font-weight:600;width:100%;text-align:left}
+.update:hover{background:#3d7bfd2e}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--g4);border:1px solid var(--line2);color:var(--text);padding:10px 16px;border-radius:10px;box-shadow:0 12px 30px -10px #000c;transition:all .3s var(--ease);pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:560px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
 @media (max-width:1000px){
   body{grid-template-columns:64px 1fr}
   .logo span,.nav span,.nav .badge,.foot .lbl,.ver{display:none}
@@ -312,14 +361,15 @@ details.activity pre{margin:0 18px 16px}
     <svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="6" fill="#3d7bfd"/><rect x="7.5" y="4.5" width="7" height="13" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M9 11.2l1.6 1.6 2.6-3.1" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Relist</span>
   </div>
-  <button class="nav on" data-view="bench"><svg class="i"><use href="#i-phone"/></svg><span>Bench</span><span class="badge" id="navBench"></span></button>
-  <button class="nav" data-view="history"><svg class="i"><use href="#i-history"/></svg><span>History</span><span class="badge" id="navHist"></span></button>
-  <button class="nav" data-view="help"><svg class="i"><use href="#i-help"/></svg><span>Help</span></button>
+  <button class="nav on" data-view="bench" aria-label="Bench" title="Bench"><svg class="i"><use href="#i-phone"/></svg><span>Bench</span><span class="badge" id="navBench"></span></button>
+  <button class="nav" data-view="history" aria-label="History" title="History"><svg class="i"><use href="#i-history"/></svg><span>History</span><span class="badge" id="navHist"></span></button>
+  <button class="nav" data-view="help" aria-label="Help" title="Help"><svg class="i"><use href="#i-help"/></svg><span>Help</span></button>
   <div class="grow"></div>
   <div class="foot">
+    <button class="update" id="updateBtn" hidden></button>
     <div class="devrow" id="sideDev"><span class="dot"></span><span class="lbl">No phone</span></div>
-    <button class="nav" data-open="firmware"><svg class="i"><use href="#i-folder"/></svg><span>Firmware folder</span></button>
-    <button class="nav" data-open="logs"><svg class="i"><use href="#i-file"/></svg><span>Logs</span></button>
+    <button class="nav" data-open="firmware" aria-label="Firmware folder" title="Firmware folder"><svg class="i"><use href="#i-folder"/></svg><span>Firmware folder</span></button>
+    <button class="nav" data-open="logs" aria-label="Logs" title="Logs"><svg class="i"><use href="#i-file"/></svg><span>Logs</span></button>
     <button class="toggle" id="muteBtn" role="switch" aria-checked="true" title="Play a sound when Relist needs you"><svg class="i"><use href="#i-bell"/></svg><span class="lbl">Sound alerts</span><span class="sw"></span></button>
     <div class="ver" id="ver"></div>
   </div>
@@ -346,6 +396,8 @@ details.activity pre{margin:0 18px 16px}
               <div class="scr"><div id="scrIcon"></div><div class="m" id="scrModel"></div><div class="s" id="scrSub"></div></div>
             </div>
           </div>
+          <div class="cable"></div><div class="spark"></div>
+          <div class="burst" id="burst"></div>
           <div class="shadow"></div>
         </div>
         <div class="devinfo">
@@ -354,7 +406,7 @@ details.activity pre{margin:0 18px 16px}
           <p id="devHint">Use a USB data cable and unlock the phone.</p>
         </div>
         <div class="devactions">
-          <button class="btn primary lg" id="startBtn" disabled>Start</button>
+          <button class="btn primary lg" id="startBtn" disabled>Start<span class="kbd" aria-hidden="true">Enter</span></button>
           <button class="btn quiet" id="verifyBtn" hidden>Already flashed? Run final checks only</button>
           <button class="btn" id="driverBtn" data-url="https://developer.samsung.com/android-usb-driver" hidden>Get the Samsung USB driver<svg class="i"><use href="#i-ext"/></svg></button>
           <div class="tw" id="toolsWarn"></div>
@@ -366,11 +418,12 @@ details.activity pre{margin:0 18px 16px}
         <div id="result"></div>
         <div class="panel">
           <div class="panel-h"><h2>Progress</h2><span class="meta" id="stepCount"></span></div>
-          <ul class="steps" id="steps"></ul>
+          <div class="stepwrap"><div class="rail" aria-hidden="true"><i id="railFill"></i></div><ul class="steps" id="steps"></ul></div>
         </div>
         <details class="panel activity" id="activity"><summary><svg class="i"><use href="#i-chev"/></svg>Activity log</summary><pre class="code" id="logpre"></pre></details>
       </div>
     </div>
+    <div class="recent" id="recent"></div>
   </section>
 
   <section class="page" id="v-history">
@@ -379,6 +432,7 @@ details.activity pre{margin:0 18px 16px}
       <div class="tools">
         <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="hsearch" placeholder="Search model, serial, IMEI" autocomplete="off"></label>
         <div class="seg" id="hfilter"><button class="on" data-f="all">All</button><button data-f="g">Ready</button><button data-f="a">Return</button><button data-f="r">Attention</button></div>
+        <button class="btn" id="returnsBtn">Copy returns list</button>
         <button class="btn" data-open="inventory">Open in Excel</button>
       </div>
     </div>
@@ -404,11 +458,18 @@ details.activity pre{margin:0 18px 16px}
 </main>
 
 <div class="sr" aria-live="polite" id="announce"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 const $ = s => document.querySelector(s);
 let V = -1, S = null, promptId = null, stepEls = {}, jobKey = null, resultShown = null, view = "bench";
-let histRows = [], hFilter = "all";
+let histRows = [], hFilter = "all", burstFor = null;
+function burst(){
+  const b = $("#burst"); if(!b || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  b.innerHTML = Array.from({length:16},(_,i)=>{ const a = i/16*Math.PI*2, r = 120 + (i%3)*28;
+    return `<i style="--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;animation-delay:${(i%4)*25}ms;${i%3===1?"background:var(--accent-hi)":""}"></i>`; }).join("");
+  setTimeout(()=>b.innerHTML="", 1300);
+}
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const icon = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
 const PATHS = {check:"M5 12.5l4.5 4.5L19 7.5", bang:"M12 6v7.5M12 17.5h.01", x:"M6.5 6.5l11 11M17.5 6.5l-11 11", minus:"M6.5 12h11"};
@@ -437,7 +498,19 @@ function chime(kind){
 function setMute(m){ muted = m; try{ localStorage.setItem("gr-muted", m?"1":"0"); }catch(e){}
   $("#muteBtn").setAttribute("aria-checked", m ? "false" : "true"); }
 const fmtDur = s => s==null ? "" : (s < 60 ? `${s}s` : `${Math.floor(s/60)}m ${String(s%60).padStart(2,"0")}s`);
+const fmtStepDur = s => (s==null || s < 1) ? "" : fmtDur(s);
 function announce(t){ $("#announce").textContent = t; }
+let toastT = 0;
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=>el.classList.remove("on"), 2200); }
+async function copyText(t, msg){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(_){} ta.remove(); }
+  toast(msg || "Copied");
+}
+function notify(title, body){
+  try{ if(document.hasFocus() || !("Notification" in window) || Notification.permission !== "granted") return;
+    const n = new Notification(title, {body, silent:true}); n.onclick = ()=>{ window.focus(); n.close(); }; }catch(e){}
+}
 const post = (u, b) => fetch(u, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>({}));
 
 /* ---------- state loop ---------- */
@@ -479,10 +552,21 @@ function render(s){
     const n = job.steps.length, d = job.steps.filter(x=>["done","warn"].includes(x.status)).length;
     $("#bar").style.width = (job.result && job.result.status==="pass" ? 100 : Math.round(d*100/n)) + "%";
     $("#progWrap").hidden = false;
-    const idx = job.steps.findIndex(x=>x.status==="running");
-    $("#stepCount").textContent = job.result ? `${d} of ${n} complete` : `Step ${idx>=0?idx+1:d} of ${n}`;
+    let idx = job.steps.findIndex(x=>["running","failed","blocked"].includes(x.status));
+    $("#stepCount").textContent = job.result && job.result.status==="pass" ? `${n} of ${n} complete` : `Step ${idx>=0?idx+1:Math.min(d+1,n)} of ${n}`;
+    drawRail(job);
   } else { $("#progWrap").hidden = true; }
   if(view==="bench" && !job) renderBenchStats();
+  const up = $("#updateBtn");
+  if(s.app.update){ up.hidden = false; up.innerHTML = `${icon("ext")}Update available: ${esc(s.app.update)}`; }
+}
+
+function drawRail(job){
+  const fill = $("#railFill"); if(!fill) return;
+  let last = null;
+  job.steps.forEach(st=>{ if(["done","warn"].includes(st.status) && stepEls[st.key]) last = stepEls[st.key].li; });
+  if(job.result && job.result.status==="pass"){ const all = Object.values(stepEls); last = all.length ? all[all.length-1].li : last; }
+  fill.style.height = last ? (last.offsetTop + 11 - 6) + "px" : "0px";
 }
 
 const DEV = {
@@ -499,9 +583,13 @@ function renderDevice(dev, job, s){
   const connected = !!job || ["adb","download","unauthorized","samsung_no_debug","no_driver"].includes(dev.state);
   el.classList.toggle("connected", connected);
   const res = job && job.result;
-  el.classList.toggle("attn", !!((!job && ["unauthorized","samsung_no_debug","no_driver"].includes(dev.state)) || (job && s.prompt && !res)));
+  const problem = !!(job && s.prompt && s.prompt.diagnosis && !res);
+  el.classList.toggle("attn", !!((!job && ["unauthorized","samsung_no_debug","no_driver"].includes(dev.state)) || (job && s.prompt && !res && !problem)));
   el.classList.toggle("pass", !!(res && res.status==="pass"));
-  el.classList.toggle("fail", !!(res && res.status!=="pass"));
+  el.classList.toggle("ret", !!(res && res.status==="return"));
+  const failing = problem || !!(res && !["pass","return","stopped"].includes(res.status));
+  if(failing && !el.classList.contains("fail")){ el.classList.add("failnow"); setTimeout(()=>el.classList.remove("failnow"), 600); }
+  el.classList.toggle("fail", failing || !!(res && res.status==="return"));
 
   const d = DEV[dev.state] || DEV.none;
   $("#devPill").className = "pill " + d.cls; $("#devPillText").textContent = d.pill;
@@ -523,26 +611,40 @@ function renderDevice(dev, job, s){
     const run = job.steps.find(x=>x.status==="running");
     if(res){
       const k = res.status==="pass" ? ["check","var(--ok)","#06210f"] : res.status==="return" ? ["return","var(--warn)","#2b1a00"] : ["x","var(--bad)","#2b0705"];
-      ic = `<div class="big" style="background:${k[1]};color:${k[2]}">${icon(k[0])}</div>`;
+      ic = `<div class="big" style="background:${k[1]};color:${k[2]}"><svg class="i" viewBox="0 0 24 24"><path d="${{check:PATHS.check, x:PATHS.x, return:"M9 14 4.5 9.5 9 5M4.5 9.5H15a4.5 4.5 0 0 1 0 9h-3"}[k[0]]}"/></svg></div>`;
       sub = res.title;
-    } else sub = s.prompt ? "Needs you" : (run ? run.title + "…" : "Working…");
+    } else {
+      // live screen: step ring + current step + its live detail
+      const n = job.steps.length, i = job.steps.findIndex(x=>x.status==="running");
+      const cur = i>=0 ? job.steps[i] : null, doneN = job.steps.filter(x=>["done","warn"].includes(x.status)).length;
+      const C = 2*Math.PI*27, off = C*(1-doneN/n);
+      const detail = s.prompt ? (problem ? "Problem found" : "Needs you") : (cur ? (cur.detail||"") : "");
+      const pct = (detail.match(/(\d{1,3})%/)||[])[1];
+      const busy = cur && ["firmware","flash"].includes(cur.key) && !s.prompt;
+      const html = `<div class="live"><div class="ring"><svg viewBox="0 0 62 62"><circle class="bg" cx="31" cy="31" r="27"/><circle class="fg" cx="31" cy="31" r="27" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${i>=0?i+1:doneN}</b></div>
+        <div class="lt">${esc(s.prompt ? s.prompt.title : (cur ? cur.title : "Working…"))}</div><div class="ld">${esc(detail.replace(/ · \d\d:\d\d$/,""))}</div>
+        ${busy?`<div class="mini ${pct?"":"ind"}"><i style="width:${pct||0}%"></i></div>`:""}</div>`;
+      $("#scrIcon").innerHTML = ""; $("#scrModel").innerHTML = html; $("#scrSub").textContent = "";
+      m = null;
+    }
   } else {
     sub = {adb:"Connected", download:"Download mode", unauthorized:"Tap Allow", samsung_no_debug:"Connected", no_driver:"Driver needed"}[dev.state] || "";
     if(!m && connected) m = "Galaxy";
   }
-  $("#scrIcon").innerHTML = ic;
-  $("#scrModel").textContent = m;
-  $("#scrSub").textContent = sub;
+  if(m !== null){ $("#scrIcon").innerHTML = ic; $("#scrModel").textContent = m; $("#scrSub").textContent = sub; }
+  if(res && res.status==="pass" && burstFor !== job.started){ burstFor = job.started; burst(); }
 
   if(job){
     const p = job.phone || {};
-    $("#benchTitle").textContent = p.model ? p.model : (job.mode==="verify" ? "Final checks" : "Refurbishing");
-    $("#devModel").textContent = job.mode==="verify" ? "Final checks only" : "Refurbishing";
+    $("#benchTitle").textContent = p.name ? (p.name !== p.model ? `${p.name} · ${p.model}` : p.model) : (job.mode==="verify" ? "Final checks" : "Refurbishing");
+    $("#devModel").textContent = res ? "Done" : (job.mode==="verify" ? "Final checks only" : (p.name || "Refurbishing"));
     const p2 = $("#devPill2");
     if(res){ p2.className = "pill " + ({pass:"ok", return:"warn", stopped:""}[res.status] ?? "bad"); p2.textContent = {pass:"Ready to sell", return:"Return to seller", stopped:"Stopped"}[res.status] || "Needs attention"; }
+    else if(problem){ p2.className = "pill bad"; p2.textContent = "Problem"; }
     else if(s.prompt){ p2.className = "pill warn"; p2.textContent = "Needs you"; }
     else { p2.className = "pill ok"; p2.innerHTML = `<span class="dot ok"></span>Connected`; }
-    const rows = [["Model",p.model],["Serial",p.serial],["Region",p.region],["IMEI",p.imei],["Firmware",p.firmware],["Android",p.android],["Battery",p.battery]]
+    const GR = {A:"Grade A",B:"Grade B",C:"Grade C",P:"Parts"};
+    const rows = [["Phone",p.name && p.name!==p.model ? p.name : ""],["Model",p.model],["Storage",p.storage],["Serial",p.serial],["Region",p.region],["IMEI",p.imei],["Firmware",p.firmware],["Android",p.android],["Battery",p.battery],["Condition",GR[p.grade]]]
       .filter(([,v])=>v).map(([k,v])=>`<div class="fact"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
     if($("#facts").dataset.h !== rows){ $("#facts").innerHTML = rows; $("#facts").dataset.h = rows; }
   } else {
@@ -573,7 +675,7 @@ function renderSteps(job){
       if(st.status==="running" && !(S && S.prompt)) e.li.scrollIntoView({behavior:"smooth", block:"nearest"});
     }
     e.li.querySelector(".d").textContent = st.detail || "";
-    e.li.querySelector(".dur").textContent = st.dur != null ? fmtDur(st.dur) : "";
+    e.li.querySelector(".dur").textContent = fmtStepDur(st.dur);
     const cul = e.li.querySelector(".checks");
     for(let k=e.checks; k<st.checks.length; k++){
       const c = st.checks[k]; const li = document.createElement("li");
@@ -605,6 +707,7 @@ function renderPrompt(p){
   if(p.id === promptId) return;
   promptId = p.id;
   chime(p.diagnosis ? "fail" : "attn");
+  notify(p.diagnosis ? "Relist: problem found" : "Relist needs you", p.title);
   const problem = !!p.diagnosis;
   const opts = (p.options||[]);
   const hasPrimary = opts.some(o=>o.style==="primary"||o.style==="good");
@@ -630,7 +733,7 @@ function renderPrompt(p){
 function diagText(d){
   const p = (S && S.job && S.job.phone) || {};
   return [`Relist ${S && S.app.version}`, `Phone: ${p.model||"?"}  serial ${p.serial||"?"}  region ${p.region||"?"}  firmware ${p.firmware||"?"}`,
-    `Problem: ${d.title} [${d.code}]`, `Why: ${d.cause}`, "What to do:", ...(d.fix||[]).map(f=>" - "+f),
+    `Problem: ${d.title} [${d.code}]`, `Why: ${d.cause}`, "What to do:", ...(d.fix||[]).map(f=>" – "+f),
     "Log lines:", ...(d.log||[])].join("\n");
 }
 function findDiag(el){
@@ -646,6 +749,7 @@ function renderResult(job){
   resultShown = key;
   if(!res){ host.innerHTML=""; return; }
   chime(res.status==="pass" ? "pass" : (res.status==="stopped" ? "" : "fail"));
+  notify("Relist: " + res.title, (job.phone && (job.phone.name || job.phone.model)) || "");
   const took = job.ended ? fmtDur(Math.round(job.ended - job.started)) : "";
   const ic = {pass:"check", fail:"x", return:"return", stopped:"stop"}[res.status] || "bang";
   host.innerHTML = `<div class="panel result ${res.status}"><div class="result-b">
@@ -654,7 +758,10 @@ function renderResult(job){
       <h3>${esc(res.title)}</h3>
       <div class="sub">${esc([res.detail, took && "took " + took].filter(Boolean).join(" · "))}</div>
       ${diagHTML(res.diagnosis)}
-      <div class="abtns"><button class="btn primary" id="nextBtn">Next phone</button><button class="btn" data-open="logs">Open logs</button></div>
+      <div class="abtns"><button class="btn primary" id="nextBtn">Next phone<span class="kbd" aria-hidden="true">Enter</span></button>
+        ${res.status==="pass" ? `<button class="btn" data-listing="${esc(job.phone.serial||"")}">${icon("copy")}Copy listing text</button><button class="btn" data-label="${esc(job.phone.serial||"")}">${icon("file")}Print label</button>` : ""}
+        ${res.status==="return" ? `<button class="btn" data-copyret="1">${icon("copy")}Copy return note</button>` : ""}
+        <button class="btn quiet" data-open="logs">Open logs</button></div>
       <div class="tip">Or just unplug this phone and plug in the next. Relist starts fresh by itself.</div>
     </div></div></div>`;
   $("#nextBtn").onclick = ()=>post("/api/next");
@@ -686,15 +793,40 @@ function statsHTML(rows, today){
     <div class="stat"><div class="l">Return to seller</div><div class="n">${c.a}</div></div>
     <div class="stat"><div class="l">Needs attention</div><div class="n">${c.r}</div></div>`;
 }
+let batchSize = 0;
+function benchStatsHTML(rows){
+  const c = {g:0,a:0};
+  rows.forEach(r=>{ const k = RES(r)[0]; if(k in c) c[k]++; });
+  const durs = rows.filter(r=>RES(r)[0]==="g" && parseFloat(r.duration_min)>0).map(r=>parseFloat(r.duration_min));
+  const avg = durs.length ? Math.round(durs.reduce((a,b)=>a+b,0)/durs.length) : null;
+  const done = c.g + c.a;
+  const batch = batchSize ? `<div class="n">${done}<span class="of"> of ${batchSize}</span></div><div class="bbar"><i style="width:${Math.min(100,Math.round(done*100/batchSize))}%"></i></div>`
+    : `<div class="n">${rows.length}<span class="of"> phones</span></div>`;
+  return `<div class="stat batch" id="batchStat" title="Click to set how many phones are in this batch"><div class="l">${batchSize ? "Batch progress" : "Batch · click to set size"}</div>${batch}</div>
+    <div class="stat"><div class="l">Ready to sell</div><div class="n">${c.g}</div></div>
+    <div class="stat"><div class="l">Return to seller</div><div class="n">${c.a}</div></div>
+    <div class="stat"><div class="l">Average time</div><div class="n">${avg==null ? "–" : avg}<span class="of">${avg==null ? "" : " min"}</span></div></div>`;
+}
+function recentHTML(rows){
+  if(!rows.length) return "";
+  return `<div class="panel rows"><div class="panel-h"><h2>Recent</h2><span class="meta">last ${Math.min(3,rows.length)} phones</span><span style="flex:1"></span><button class="btn quiet" data-goto="history">View all</button></div>${rows.slice(0,3).map(rowHTML).join("")}</div>`;
+}
 let statsAt = 0;
-async function fetchRows(){ const j = await fetch("/api/inventory").then(r=>r.json()).catch(()=>({})); return (j.rows||[]).filter(r=>r.serial); }
-async function renderBenchStats(){
-  if(Date.now() - statsAt < 4000) return; statsAt = Date.now();
+async function fetchRows(){ const j = await fetch("/api/inventory").then(r=>r.json()).catch(()=>({})); batchSize = (j.batch && j.batch.size) || 0; return (j.rows||[]).filter(r=>r.serial); }
+async function renderBenchStats(force){
+  if(!force && Date.now() - statsAt < 4000) return; statsAt = Date.now();
+  if(document.activeElement && document.activeElement.classList.contains("bfield")) return;
   const rows = await fetchRows();
-  const today = new Date().toISOString().slice(0,10);
-  $("#benchStats").innerHTML = statsHTML(rows.filter(r=>(r.updated||"").startsWith(today)), true);
+  $("#benchStats").innerHTML = benchStatsHTML(rows);
+  $("#recent").innerHTML = recentHTML(rows);
   $("#navHist").textContent = rows.length ? rows.length : "";
 }
+function rowHTML(r){ const [,l,cls]=RES(r); return `<div class="hrow">
+      <span class="time">${esc((r.updated||"").slice(11,16))}</span>
+      <span class="model">${esc(r.model||"?")}</span>
+      <span class="sub" title="${esc(r.notes)}">${esc(r.serial)}${r.notes?" · "+esc(r.notes):""}</span>
+      <span class="imei">${esc(r.imei||"")}</span>
+      <span><span class="pill ${cls}">${l}</span></span></div>`; }
 async function loadHistory(){
   histRows = await fetchRows();
   $("#histStats").innerHTML = statsHTML(histRows, false);
@@ -710,12 +842,7 @@ function drawHistory(){
   rows.forEach(r=>{ const d=(r.updated||"").slice(0,10)||"Undated"; (groups[d]=groups[d]||[]).push(r); });
   $("#hlist").innerHTML = Object.entries(groups).map(([d,rs])=>{
     const label = d==="Undated" ? d : new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short", year:"numeric"});
-    return `<div class="day">${label}</div><div class="panel rows">${rs.map(r=>{const [,l,cls]=RES(r); return `<div class="hrow">
-      <span class="time">${esc((r.updated||"").slice(11,16))}</span>
-      <span class="model">${esc(r.model||"?")}</span>
-      <span class="sub" title="${esc(r.notes)}">${esc(r.serial)}${r.notes?" · "+esc(r.notes):""}</span>
-      <span class="imei">${esc(r.imei||"")}</span>
-      <span><span class="pill ${cls}">${l}</span></span></div>`}).join("")}</div>`;
+    return `<div class="day">${label}</div><div class="panel rows">${rs.map(rowHTML).join("")}</div>`;
   }).join("");
 }
 
@@ -743,7 +870,35 @@ document.addEventListener("click", e=>{
   }
 });
 $("#hsearch").addEventListener("input", drawHistory);
-$("#startBtn").onclick = ()=>{ chime(""); post("/api/start", {mode:"full"}); };
+function gotoView(v){ const n = document.querySelector(`.nav[data-view="${v}"]`); n && n.click(); }
+document.addEventListener("click", async e=>{
+  const g = e.target.closest("[data-goto]"); if(g){ gotoView(g.dataset.goto); return; }
+  const l = e.target.closest("[data-listing]");
+  if(l){ const j = await fetch("/api/listing?serial="+encodeURIComponent(l.dataset.listing)).then(r=>r.json()).catch(()=>({})); if(j.text) copyText(j.text, "Listing text copied"); return; }
+  const lb = e.target.closest("[data-label]"); if(lb){ window.open("/label?serial="+encodeURIComponent(lb.dataset.label), "_blank", "width=520,height=760"); return; }
+  if(e.target.closest("[data-copyret]")){ const p = S.job.phone || {}; copyText(`Return to seller\n${p.name||p.model} (${p.model})\nIMEI ${p.imei||"?"}  Serial ${p.serial||"?"}\nReason: ${S.job.result.title}${S.job.result.diagnosis ? "\n"+S.job.result.diagnosis.cause : ""}`, "Return note copied"); return; }
+  if(e.target.closest("#updateBtn")){ copyText("irm https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1 | iex", "Update command copied: paste it into PowerShell"); return; }
+  const bs = e.target.closest("#batchStat");
+  if(bs && !bs.querySelector(".bfield")){
+    bs.querySelector(".n").outerHTML = `<input class="bfield" type="number" min="0" max="9999" value="${batchSize||""}" placeholder="36" aria-label="Phones in this batch">`;
+    const f = bs.querySelector(".bfield"); f.focus();
+    const save = async ()=>{ await post("/api/batch",{size:parseInt(f.value||"0",10)||0}); f.blur(); renderBenchStats(true); };
+    f.addEventListener("keydown", ev=>{ if(ev.key==="Enter") save(); if(ev.key==="Escape"){ f.blur(); renderBenchStats(true); } });
+    f.addEventListener("blur", ()=>setTimeout(()=>renderBenchStats(true), 50));
+  }
+});
+$("#returnsBtn").onclick = ()=>{
+  const rs = histRows.filter(r=>RES(r)[0]==="a");
+  if(!rs.length){ toast("No phones to return"); return; }
+  copyText(["Phones to return to seller ("+rs.length+")", ...rs.map(r=>`${r.model}  IMEI ${r.imei||"?"}  Serial ${r.serial}  ${(r.notes||"").replace(/^Synthetic sample · /,"")}`)].join("\n"), `Returns list copied (${rs.length})`);
+};
+document.addEventListener("keydown", e=>{
+  if(e.key!=="Enter" || e.target.closest("input,textarea,button,a")) return;
+  if(view!=="bench") return;
+  if(!S || !S.job){ if(!$("#startBtn").disabled){ e.preventDefault(); $("#startBtn").click(); } return; }
+  if(S.job.result){ e.preventDefault(); post("/api/next"); }
+});
+$("#startBtn").onclick = ()=>{ chime(""); try{ if("Notification" in window && Notification.permission==="default") Notification.requestPermission(); }catch(e){} post("/api/start", {mode:"full"}); };
 $("#verifyBtn").onclick = ()=>post("/api/start", {mode:"verify"});
 $("#stopBtn").onclick = ()=>{ if(confirm("Stop working on this phone? You can run it again from the start.")) post("/api/cancel"); };
 $("#muteBtn").onclick = ()=>setMute(!muted);

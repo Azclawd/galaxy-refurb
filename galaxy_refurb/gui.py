@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
 
-from . import __version__, inventory
+from . import __version__, inventory, listing
 from .adb import Adb, AdbError
 from .config import IS_WINDOWS, Config, load_config
 from .devices import DeviceWatcher
@@ -43,6 +43,33 @@ class App:
         self._last_state = "none"
         self.job_thread: threading.Thread | None = None
         self.tools = {"adb": bool(cfg.adb), "samloader": bool(cfg.samloader), "odin": bool(cfg.odin)}
+        threading.Thread(target=self.check_update, daemon=True).start()
+
+    UPDATE_URL = "https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/pyproject.toml"
+
+    def check_update(self) -> None:
+        """Tell the user when a newer version is on GitHub (one small request at start-up)."""
+        if os.environ.get("GALAXY_REFURB_NO_UPDATE_CHECK"):
+            return
+        try:
+            with urllib.request.urlopen(self.UPDATE_URL, timeout=6) as r:
+                text = r.read().decode("utf-8", "replace")
+        except Exception:
+            return
+        import re
+        m = re.search(r'^version\s*=\s*"([\d.]+)"', text, re.M)
+        if m and newer(m.group(1), __version__):
+            self.session.set_app(update=m.group(1))
+
+    @property
+    def batch_file(self) -> Path:
+        return self.cfg.data_home / "batch.json"
+
+    def batch(self) -> dict:
+        try:
+            return json.loads(self.batch_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {"size": 0}
 
     def on_device(self, st) -> None:
         """Device changed while idle. Plugging in a new phone after a finished one starts fresh."""
@@ -74,6 +101,12 @@ class App:
 
     def inventory_rows(self) -> list[dict]:
         return list(reversed(inventory.load(self.cfg.inventory_csv)))
+
+
+def newer(a: str, b: str) -> bool:
+    def t(v):
+        return tuple(int(x) for x in v.split(".") if x.isdigit())
+    return t(a) > t(b)
 
 
 def open_folder(path: Path) -> None:
@@ -137,7 +170,31 @@ def make_handler(app: App):
                 snap["busy"] = app.busy()
                 self._json(snap)
             elif path == "/api/inventory":
-                self._json({"rows": app.inventory_rows()})
+                self._json({"rows": app.inventory_rows(), "batch": app.batch()})
+            elif path == "/api/listing":
+                import urllib.parse
+                serial = urllib.parse.parse_qs(query).get("serial", [""])[0]
+                row = next((r for r in app.inventory_rows() if r.get("serial") == serial), None)
+                if not row:
+                    self._json({"text": ""}, 404)
+                    return
+                self._json({"text": listing.listing_text({**row, "imei_full": row.get("imei", "")})})
+            elif path == "/label":
+                serial = ""
+                for part in query.split("&"):
+                    if part.startswith("serial="):
+                        import urllib.parse
+                        serial = urllib.parse.unquote(part[7:])
+                row = next((r for r in app.inventory_rows() if r.get("serial") == serial), None)
+                if not row:
+                    self.send_error(404)
+                    return
+                body = listing.label_html(row).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
             else:
                 self.send_error(404)
 
@@ -155,6 +212,13 @@ def make_handler(app: App):
             elif self.path == "/api/cancel":
                 app.session.request_cancel()
                 self._json({"ok": True})
+            elif self.path == "/api/batch":
+                try:
+                    size = max(0, min(9999, int(body.get("size", 0))))
+                except (TypeError, ValueError):
+                    size = 0
+                app.batch_file.write_text(json.dumps({"size": size}), encoding="utf-8")
+                self._json({"ok": True, "size": size})
             elif self.path == "/api/next":
                 if not app.busy():
                     app.session.clear_job()

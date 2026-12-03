@@ -12,7 +12,7 @@ import time
 import traceback
 from pathlib import Path
 
-from . import diagnose, final_check, firmware, flash, inventory, triage
+from . import diagnose, final_check, firmware, flash, inventory, listing, triage
 from .adb import Adb, AdbError
 from .config import Config
 from .diagnose import Diagnosis
@@ -122,6 +122,8 @@ class Workflow:
         self.r = TriageResult()
         self.serial: str | None = None
         self.notes: list[str] = []
+        self.extra: dict[str, str] = {}   # grade, storage, battery for inventory + label
+        self.t0 = time.time()
 
     # ------------------------------------------------------------------ helpers
     def log(self, msg: str, level: str = "info") -> None:
@@ -132,9 +134,12 @@ class Workflow:
 
     def save(self, **extra: str) -> None:
         lf = current_log()
+        fields = {**self.extra, **extra}
+        if "final_result" in extra:
+            fields["duration_min"] = f"{(time.time() - self.t0) / 60:.1f}"
         inventory.record(self.cfg.inventory_csv, serial=self.r.serial, model=self.r.model, region=self.r.region,
                          imei=self.r.imei, imei_check=self.r.imei_check, firmware_before=self.r.firmware,
-                         log_file=lf.name if lf else "", **extra)
+                         log_file=lf.name if lf else "", **fields)
 
     def wait_until(self, check, title: str, *, text: str = "", steps: list[str] | None = None,
                    options: list[dict] | None = None, waiting: str = "Waiting for the phone…",
@@ -256,13 +261,22 @@ class Workflow:
         if not self.r.serial:
             self.r.serial = self.serial or "manual-" + time.strftime("%Y%m%d-%H%M%S")
         start_log(self.cfg.logs_dir, self.r.serial)
+        storage = ""
+        if self.serial and self.adb:
+            storage = listing.parse_df_storage(self.adb.shell(self.serial, "df /data"))
+        else:
+            info = self.download_mode()
+            storage = listing.parse_download_storage(info.storage) if info else ""
+        if storage:
+            self.extra["storage"] = storage
         if self.mode == "verify":
             row = next((x for x in inventory.load(self.cfg.inventory_csv) if x.get("serial") == self.r.serial), None)
             if row:
                 self.r.imei, self.r.imei_check = row.get("imei", ""), row.get("imei_check", "") or "not checked"
                 self.r.model = self.r.model or row.get("model", "")
-        self.s.set_phone(model=self.r.model, serial=self.r.serial, region=self.r.region or "?",
-                         firmware=self.r.firmware, android=self.r.android)
+        self.s.set_phone(model=self.r.model, name=listing.friendly_name(self.r.model),
+                         family=listing.family(self.r.model), serial=self.r.serial, region=self.r.region or "?",
+                         firmware=self.r.firmware, android=self.r.android, storage=self.extra.get("storage", ""))
         self.step("read", "done", f"{self.r.model} · region {self.r.region or '?'}")
         self.log(f"Phone: {self.r.model} serial {self.r.serial} region {self.r.region} firmware {self.r.firmware}")
 
@@ -273,7 +287,7 @@ class Workflow:
                 found = parse_service_call_imei(self.adb.shell(self.serial, cmd))
                 if triage.valid_imei(found):
                     self.r.imei = found
-                    self.s.add_check("imei", "IMEI read automatically", "done", triage.mask_imei(found))
+                    self.s.add_check("imei", "IMEI read automatically", "done", found)
                     break
         error = ""
         while not self.r.imei:
@@ -286,11 +300,11 @@ class Workflow:
                 break
             if triage.valid_imei(val):
                 self.r.imei = val
-                self.s.add_check("imei", "IMEI entered", "done", triage.mask_imei(val))
+                self.s.add_check("imei", "IMEI entered", "done", val)
             else:
                 error = "That isn't a valid IMEI - check the 15 digits."
         if self.r.imei:
-            self.s.set_phone(imei=triage.mask_imei(self.r.imei))
+            self.s.set_phone(imei=self.r.imei, imei_check=self.r.imei_check)
             ans = self.s.ask("choice", "Is the IMEI clean?",
                              text=f"Check IMEI {self.r.imei} on CheckMEND (opens in your browser), then choose.",
                              link={"url": IMEI_CHECK_URL, "label": "Open CheckMEND"},
@@ -298,6 +312,7 @@ class Workflow:
                                       {"value": "blocked", "label": "Blacklisted", "style": "bad"},
                                       {"value": "skip", "label": "Check later", "style": "ghost"}])
             self.r.imei_check = {"clean": "clean", "blocked": "blocked"}.get(str(ans), "not checked")
+            self.s.set_phone(imei_check=self.r.imei_check)
             if ans == "blocked":
                 self.s.add_check("imei", "Blacklist check", "failed", "Blacklisted")
                 raise Stop("return", "Return to seller: IMEI blacklisted", diagnose.known("IMEI_BLOCKED"))
@@ -588,10 +603,11 @@ class Workflow:
         check("Battery", health in ("Good", "?"), f"{health} · {level}%", f"{health} · {level}%")
         self.s.set_phone(firmware=p.get("ro.build.PDA", ""), android=p.get("ro.build.version.release", ""),
                          battery=f"{health} · {level}%")
+        self.extra["battery"] = f"{health} · {level}%"
 
         imei_now = parse_service_call_imei(self.adb.shell(self.serial, "service call iphonesubinfo 1 s16 com.android.shell"))
         if triage.valid_imei(imei_now):
-            check("IMEI present", not self.r.imei or imei_now == self.r.imei, triage.mask_imei(imei_now),
+            check("IMEI present", not self.r.imei or imei_now == self.r.imei, imei_now,
                   "IMEI changed")
         else:
             hint = f" ending {self.r.imei[-4:]}" if self.r.imei else ""
@@ -623,6 +639,16 @@ class Workflow:
             check("Hardware", False, "", str(what) or "Fault reported")
         else:
             check("Hardware", True, "All fine", "")
+
+        g = self.s.ask("choice", "Grade the condition",
+                       text="How does it look? This goes on the label and listing.",
+                       options=[{"value": k, "label": f"{v[0]} · {v[1].split(' - ')[0]}", "style": "primary" if k == "A" else "ghost"}
+                                for k, v in listing.GRADES.items()])
+        g = str(g) if str(g) in listing.GRADES else ""
+        if g:
+            self.extra["grade"] = g
+            self.s.set_phone(grade=g)
+            self.s.add_check("verify", "Condition", "done" if g != "P" else "warn", listing.GRADES[g][0])
 
         if problems:
             raise Stop("fail", "Needs attention", diagnose.diagnose_verify(problems))

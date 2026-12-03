@@ -1,6 +1,7 @@
 """Tests for the app-window pieces: diagnosis, sessions/prompts, and a full simulated run."""
 from __future__ import annotations
 
+import os
 import threading
 import time
 from pathlib import Path
@@ -14,6 +15,8 @@ from galaxy_refurb.session import Cancelled, Session
 
 from test_core import GETPROP_STORE, _make_firmware_zip
 
+os.environ["GALAXY_REFURB_NO_UPDATE_CHECK"] = "1"
+
 # ---------------------------------------------------------------- diagnosis
 
 
@@ -23,6 +26,8 @@ from test_core import GETPROP_STORE, _make_firmware_zip
     (["ERROR: Failed to detect compatible download-mode device."], "NOT_IN_DOWNLOAD_MODE"),
     (["SW REV CHECK FAIL: binary 3 < device 5"], "ANTI_ROLLBACK"),
     (["ERROR: something odd"], "FLASH_FAILED"),
+    (["Sending AP_S921BXXSJEZK1.tar.md5 (6.8 GB)", "ERROR: Failed to send data: timed out after 30s (COM5)"], "USB_CONNECTION"),
+    (["ERROR: Checksum invalid for CP_S921B.tar.md5"], "CORRUPT_FIRMWARE"),
 ])
 def test_diagnose_flash(lines, code):
     d = diagnose.diagnose_flash(lines)
@@ -180,7 +185,7 @@ def run_job(tmp_path, monkeypatch, answers: dict[str, str], flash_ok: bool = Tru
     return s.snapshot()["job"], seen, cfg
 
 
-ANSWERS = {"disk space": "stop", "IMEI clean": "clean", "Erase": "go", "Set up": "ok", "SIM": "ok", "hardware": "ok", "reset": "done",
+ANSWERS = {"disk space": "stop", "IMEI clean": "clean", "Erase": "go", "Set up": "ok", "SIM": "ok", "hardware": "ok", "Grade": "B", "reset": "done",
            "Problem": "stop", "USB": "stop", "connection": "stop"}
 
 
@@ -272,3 +277,30 @@ def test_page_structure():
     assert "function " not in style and "const " not in style
     for fn in ("render", "renderSteps", "renderPrompt", "renderResult", "tickClock", "chime", "loadHistory"):
         assert f"function {fn}(" in script, fn
+
+
+def test_listing_helpers():
+    from galaxy_refurb import listing
+    assert listing.friendly_name("sm-s921b") == "Galaxy S24"
+    assert listing.friendly_name("SM-X999") == "SM-X999"
+    assert listing.family("SM-F956B") == "fold"
+    df = "Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/block/dm-46 229047048 9123456 219923592 4% /data\n"
+    assert listing.parse_df_storage(df) == "256 GB"
+    assert listing.parse_download_storage("256 GB SAMSUNG KLUEG8UHGC") == "256 GB"
+    text = listing.listing_text({"model": "SM-S921B", "storage": "256 GB", "grade": "B", "battery": "Good · 88%", "imei_check": "clean"})
+    assert text.startswith("Samsung Galaxy S24 256 GB Unlocked - Grade B")
+    assert "not blacklisted" in text and "Battery health: Good." in text
+    html = listing.label_html({"model": "SM-S921B", "serial": "R5C<x>", "final_result": "PASS_READY_TO_SELL", "grade": "A", "imei_check": "clean"})
+    assert "Galaxy S24" in html and "R5C&lt;x&gt;" in html and "Ready to sell" in html
+
+
+def test_grade_and_duration_recorded(tmp_path, monkeypatch):
+    job, _, cfg = run_job(tmp_path, monkeypatch, ANSWERS)
+    row = inventory.load(cfg.inventory_csv)[0]
+    assert row["grade"] == "B" and row["battery"].startswith("Good") and row["duration_min"]
+    assert job["phone"]["name"] == "Galaxy S24" and job["phone"]["imei"] == "490154203237518"
+
+
+def test_update_version_compare():
+    from galaxy_refurb.gui import newer
+    assert newer("0.10.0", "0.9.9") and not newer("0.4.0", "0.4.0")

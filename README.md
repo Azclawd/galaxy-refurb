@@ -52,6 +52,16 @@ Double-click **Relist**. The app opens in its own window.
 
 While it works you'll see live progress: download speed and size, unzip percentage, which partition is being installed, and a running clock on every step. When a card needs you, there's a soft chime and the window title changes to "● Your turn" (toggle with the bell, top right), so you can leave it running and come back. When a phone is finished, **just unplug it and plug in the next** - the app starts fresh by itself.
 
+### Selling and batch tools
+
+- **Condition grade** (A / B / C / Parts) is asked at the end and saved with the phone.
+- **Copy listing text**: on a pass, one click copies a ready-to-paste listing (model name, storage, grade, battery, "IMEI checked", "factory reset").
+- **Print label**: a condition label for the box or bag (model, grade, IMEI, serial, battery, checks passed).
+- **Copy returns list** (History): every return-to-seller phone with IMEI and reason, ready to send to the seller. A return also has **Copy return note**.
+- **Batch progress**: click the first number on Bench and enter how many phones are in the batch (e.g. 36) to see "7 of 36".
+- **Windows notifications** when Relist needs you while you're in another window, and a sidebar notice when an update is available.
+- Press **Enter** to start a connected phone, and again for the next phone.
+
 **Already flashed a phone and closed the app?** Plug it in (USB debugging on) and choose **"Already flashed? Run final checks only"** under the Start button.
 
 If a store phone won't let you turn on USB debugging, choose **"Phone won't allow it - use Download mode"** on the first card.
