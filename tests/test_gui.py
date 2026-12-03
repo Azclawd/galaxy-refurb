@@ -304,3 +304,16 @@ def test_grade_and_duration_recorded(tmp_path, monkeypatch):
 def test_update_version_compare():
     from galaxy_refurb.gui import newer
     assert newer("0.10.0", "0.9.9") and not newer("0.4.0", "0.4.0")
+
+
+def test_devserver_fake_phone(tmp_path):
+    from galaxy_refurb import devserver, triage
+    devserver.PHONE.state = "device"
+    adb = devserver.FakeAdb()
+    r = triage.analyze(triage.collect(adb, adb.devices()[0][0]))
+    assert r.model == "SM-S921B" and r.device_owner and r.retail_packages
+    assert workflow.parse_service_call_imei(adb.shell("x", "service call iphonesubinfo 1")) == "490154203237518"
+    z = devserver.write_fake_firmware(tmp_path, "SM-S921B")
+    from galaxy_refurb import firmware
+    assert set(firmware.find_tars(firmware.firmware_folder(z, tmp_path))) == {"BL", "AP", "CP", "CSC"}
+    devserver.PHONE.state = "none"

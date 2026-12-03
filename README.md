@@ -114,6 +114,24 @@ Use the phone's model number as the folder name, then press Enter in the tool. O
 
 Settings live in `%LOCALAPPDATA%\GalaxyRefurb\settings.json` (optional). For example, `{"flash_backend": "odin"}` always uses guided Odin.
 
+## Test dev server (no phone needed)
+
+Try the whole app in a browser on any Mac, Linux or Windows machine with a **simulated phone**:
+
+```bash
+git clone https://github.com/Azclawd/galaxy-refurb && cd galaxy-refurb
+python3 -m venv .venv && .venv/bin/pip install -e .
+.venv/bin/python -m galaxy_refurb.devserver --open
+```
+
+It opens http://127.0.0.1:8790 with a **Dev controls** panel (bottom right):
+- **Phone:** Unplugged, Plugged in, Needs Allow, Debugging off, Download mode, No driver.
+- **Model:** pick from a list.
+- **Make it go wrong:** a signed-in Google account, demo firmware, the download fails, the install fails with a USB timeout, a dead battery.
+- **Speed:** to skip waiting.
+
+After the install step the simulated phone reboots, so click **Plugged in** to "turn USB debugging back on". Dev data lives in `~/.relist-dev`; add `--fresh` to wipe it. Nothing touches a real phone or Samsung's servers.
+
 ## Credits
 
 - [samloader-rs](https://github.com/topjohnwu/samloader-rs) by John Wu, Apache-2.0. It's derived from [Heimdall](https://git.sr.ht/~grimler/Heimdall).
