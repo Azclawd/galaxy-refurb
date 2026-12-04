@@ -89,17 +89,29 @@ body.working #benchStats{display:none}
 body.working .device{min-height:0;padding:18px 20px 18px;justify-content:flex-start;position:sticky;top:0}
 
 /* the phone */
-.stage{--ph:324px;position:relative;width:340px;height:390px;display:grid;place-items:center}
+.stage{--ph:324px;position:relative;width:340px;height:390px;display:grid;place-items:center;perspective:1100px;perspective-origin:50% 35%}
 body.working .stage{--ph:272px;width:300px;height:320px;margin-bottom:4px}
 .phone{position:relative;z-index:2;width:160px;height:324px;border-radius:31px;padding:6px;
   background:linear-gradient(155deg,#3c3c41,#1d1d20 48%,#2c2c30);
   box-shadow:0 0 0 1px #4a4a50 inset,0 18px 40px -12px #000000c0;
-  transform:rotate(-90deg) scale(.86);filter:grayscale(1) brightness(.6);
-  transition:transform 1.05s var(--spring),filter .7s ease,box-shadow .7s ease,width .6s var(--ease),height .6s var(--ease);animation:bob 4.8s ease-in-out infinite}
+  /* unplugged: lying flat on the desk, seen edge-on at eye level */
+  transform-style:preserve-3d;will-change:transform;
+  transform:translateY(60px) rotateX(84deg) rotateY(0deg) rotateZ(90deg) scale(1.1);
+  transition:transform .9s var(--ease),box-shadow .7s ease,width .6s var(--ease),height .6s var(--ease)}
+/* the phone's side band (with buttons): perpendicular to the screen, so it only shows when the phone lies flat or spins */
+.phone .edge{position:absolute;top:12px;bottom:12px;width:11px;border-radius:5px;background:linear-gradient(90deg,#5c5c63,#303035 55%,#45454b)}
+.phone .edge.r{right:0;transform-origin:100% 50%;transform:rotateY(-90deg)}
+.phone .edge.l{left:0;transform-origin:0 50%;transform:rotateY(90deg)}
+.phone .edge i{position:absolute;left:3px;width:5px;border-radius:3px;background:#77777f;box-shadow:inset 0 0 0 1px #2c2c30}
+.phone .edge .k1{top:20%;height:58px}.phone .edge .k2{top:52%;height:26px}.phone .edge .k3{top:62%;height:26px}.phone .edge .k4{top:80%;height:9px;background:#18181b}
+@keyframes standup{
+  0%{transform:translateY(60px) rotateX(84deg) rotateY(0deg) rotateZ(90deg) scale(1.1);animation-timing-function:cubic-bezier(.5,0,.2,1)}
+  48%{transform:translateY(-8px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);animation-timing-function:cubic-bezier(.25,.1,.15,1)}
+  100%{transform:translateY(0) rotateX(0deg) rotateY(360deg) rotateZ(0deg) scale(1)}}
 body.working .phone{width:134px;height:272px;border-radius:27px}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
 .phone .btns{position:absolute;right:-2px;top:74px;width:2px;height:40px;border-radius:2px;background:#4a4a50}
-.screen{position:relative;height:100%;border-radius:25px;overflow:hidden;background:#0c0c0e;display:grid;place-items:center;text-align:center}
+.screen{position:relative;height:100%;border-radius:25px;overflow:hidden;background:#0c0c0e;backface-visibility:hidden;transition:background .6s ease;display:grid;place-items:center;text-align:center}
 body.working .screen{border-radius:21px}
 .screen .cam{position:absolute;top:9px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#000;box-shadow:0 0 0 1.5px #1e1e22}
 .wall{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;background:linear-gradient(170deg,#2f4270 0%,#1b2540 55%,#11151f 100%)}
@@ -120,10 +132,10 @@ body.working .pulse{width:156px;height:294px;margin:-147px 0 0 -78px;border-radi
 .cable::before{content:"";position:absolute;left:0;top:0;width:16px;height:30px;border-radius:5px 5px 4px 4px;background:linear-gradient(90deg,#8b8b92,#d0d0d6 45%,#9a9aa1)}
 .cable::after{content:"";position:absolute;left:5px;top:28px;width:6px;height:22px;border-radius:3px;background:linear-gradient(#3a3a3e,transparent)}
 .device:not(.connected) .cable{opacity:.5;transform:translateY(108px)}
-.device.connected .cable{opacity:1;transform:translateY(calc(var(--ph) / 2 - 4px));transition-delay:.75s,.6s}
+.device.connected .cable{opacity:1;transform:translateY(calc(var(--ph) / 2 - 4px));transition-delay:1.6s,1.5s}
 .spark{position:absolute;z-index:3;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;opacity:0;pointer-events:none;
   background:radial-gradient(closest-side,#ffffff,#9cc0ff 40%,transparent);transform:translateY(calc(var(--ph) / 2)) scale(.2)}
-.device.connected .spark{animation:spark .7s ease-out 1.1s both}
+.device.connected .spark{animation:spark .7s ease-out 1.85s both}
 @keyframes spark{0%{opacity:0;transform:translateY(calc(var(--ph) / 2)) scale(.2)}25%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--ph) / 2)) scale(1.6)}}
 body.working .cable,body.working .spark{display:none}
 .burst{position:absolute;z-index:3;left:50%;top:45%;width:0;height:0;pointer-events:none}
@@ -148,15 +160,22 @@ body.working .cable,body.working .spark{display:none}
 .mini i{display:block;height:100%;background:#8fb3ff;border-radius:3px;transition:width .6s var(--ease)}
 .mini.ind i{width:35%!important;animation:ind 1.3s ease-in-out infinite}
 @keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
-.shadow{position:absolute;bottom:96px;left:50%;width:170px;height:16px;margin-left:-85px;border-radius:50%;background:radial-gradient(closest-side,#00000090,transparent);transition:all .9s var(--ease)}
+.device:not(.connected) .screen{background:linear-gradient(172deg,#3a3a3f 0%,#121214 45%,#0b0b0d 70%,#202024 100%)}
+.desk{position:absolute;left:-60px;right:-60px;top:52%;height:150px;pointer-events:none;opacity:1;transition:opacity .8s ease;
+  background:linear-gradient(180deg,transparent,#ffffff07 30%,#ffffff03 70%,transparent);border-top:1px solid #ffffff0a;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+.device.connected .desk{opacity:0}
+body.working .desk{display:none}
+.shadow{position:absolute;bottom:116px;left:50%;width:330px;height:14px;margin-left:-165px;border-radius:50%;background:radial-gradient(closest-side,#00000090,transparent);transition:all .9s var(--ease)}
 body.working .shadow{display:none}
 /* connected: flip upright, centre, glow, pulse */
-.device.connected .phone{transform:none;filter:none;animation:none;box-shadow:0 0 0 1px #5a5a62 inset,0 24px 50px -14px #000000d0}
+.device.connected .phone{transform:none;animation:standup 1.7s linear both;box-shadow:0 0 0 1px #5a5a62 inset,0 24px 50px -14px #000000d0}
 .device.connected .wall,.device.connected .scr{opacity:1;transform:none}
-.device.connected .halo{opacity:1;animation:breathe 3s ease-in-out infinite;transition-delay:1s}
-.device.connected .pulse{animation:ringp 2.6s cubic-bezier(.2,.6,.3,1) 1.1s infinite}
-.device.connected .pulse.p2{animation-delay:2.4s}
-.device.connected .shadow{bottom:10px;width:120px;margin-left:-60px;opacity:.7}
+.device.connected .wall{transition-delay:.6s}
+.device.connected .halo{opacity:1;animation:breathe 3s ease-in-out infinite;transition-delay:1.7s}
+.device.connected .pulse{animation:ringp 2.6s cubic-bezier(.2,.6,.3,1) 1.9s infinite}
+.device.connected .pulse.p2{animation-delay:3.2s}
+.device.connected .shadow{bottom:10px;width:120px;margin-left:-60px;opacity:.7;transition-delay:.8s}
 @keyframes ringp{0%{opacity:.55;transform:scale(1);filter:blur(0)}100%{opacity:0;transform:scale(1.2);filter:blur(3px)}}
 @keyframes breathe{0%,100%{opacity:.6;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
 .device.attn{--glow:var(--warn)}
@@ -391,7 +410,8 @@ body.working .recent{display:none}
         <div class="stage">
           <div class="halo"></div>
           <div class="pulse"></div><div class="pulse p2"></div>
-          <div class="phone"><div class="btns"></div>
+          <div class="desk"></div>
+          <div class="phone"><div class="btns"></div><div class="edge r"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i></div><div class="edge l"></div>
             <div class="screen"><div class="wall"></div><div class="cam"></div>
               <div class="scr"><div id="scrIcon"></div><div class="m" id="scrModel"></div><div class="s" id="scrSub"></div></div>
             </div>
