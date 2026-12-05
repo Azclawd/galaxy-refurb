@@ -30,7 +30,7 @@ The first part switches PowerShell to TLS 1.2, which GitHub requires; without it
 **If that fails** with *"The underlying connection was closed: An unexpected error occurred on a send"*, use this instead. It downloads the installer with `curl.exe` (built into Windows 10/11), which works when PowerShell's own downloader doesn't:
 
 ```powershell
-curl.exe -fsSL -o "$env:TEMP\relist-install.ps1" https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1; powershell -ExecutionPolicy Bypass -File "$env:TEMP\relist-install.ps1"
+curl.exe -fsSL -o "$env:TEMP\relist-install.ps1" https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1; if ($LASTEXITCODE -eq 0) { powershell -ExecutionPolicy Bypass -File "$env:TEMP\relist-install.ps1" }
 ```
 
 It takes about 2-5 minutes. It installs everything into `%LOCALAPPDATA%\GalaxyRefurb` and puts a **Relist** icon on your Desktop. To update later, run the same command again.
@@ -125,6 +125,7 @@ Use the phone's model number as the folder name, then press Enter in the tool. O
 | Problem | Fix |
 |---|---|
 | Install fails: *"The underlying connection was closed: An unexpected error occurred on a send"* | Set the PC clock (Settings > Time & language > Sync now), then use the `curl.exe` install command above. If that fails too, open https://github.com/Azclawd/galaxy-refurb in Edge: if it won't load, your network (some mobile-data content filters) is blocking GitHub, so try another Wi-Fi. |
+| Install fails: `curl: (35) Recv failure: Connection was reset` | Your network is blocking `raw.githubusercontent.com` (home broadband filters such as Sky Broadband Shield or BT Parental Controls often do this). Switch to another network, such as phone USB tethering on mobile data, or set the PC's DNS to `1.1.1.1` (Settings > Network & internet > your connection > DNS server assignment > Edit), then run the command again. |
 | "No phone found" | Use a data cable (not charge-only), try another USB port, check the Samsung driver is installed, and tap **Allow** on the phone. |
 | Shows `unauthorized` | Unlock the phone and tap **Allow**. Tick "Always allow". |
 | Can't see the phone in Download mode | Different cable/port; reinstall the Samsung driver; unplug and replug. |
