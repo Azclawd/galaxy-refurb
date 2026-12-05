@@ -27,9 +27,25 @@ On the Windows 10/11 PC:
 
 The first part switches PowerShell to TLS 1.2, which GitHub requires; without it a fresh Windows install can fail with "The underlying connection was closed: An unexpected error occurred on a send". If you still get that error, check the PC's date and time are correct (Settings > Time & language > Sync now).
 
+**If that fails** with *"The underlying connection was closed: An unexpected error occurred on a send"*, use this instead. It downloads the installer with `curl.exe` (built into Windows 10/11), which works when PowerShell's own downloader doesn't:
+
+```powershell
+curl.exe -fsSL -o "$env:TEMP\relist-install.ps1" https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1; powershell -ExecutionPolicy Bypass -File "$env:TEMP\relist-install.ps1"
+```
+
 It takes about 2-5 minutes. It installs everything into `%LOCALAPPDATA%\GalaxyRefurb` and puts a **Relist** icon on your Desktop. To update later, run the same command again.
 
 **Samsung USB driver.** If the installer says it's missing, it opens Samsung's page. Download *Samsung Android USB Driver for Windows*, run it and click Next until it finishes. You only need to do this once per PC.
+
+### Setting up a freshly reset Windows PC
+
+If you've just wiped and reinstalled Windows on the PC (for example from a USB installer):
+
+1. **No Wi-Fi during setup?** Windows doesn't include some laptops' Wi-Fi drivers. Plug in an Android phone with a USB cable and turn on **Settings > Connections > Mobile Hotspot and Tethering > USB tethering**. Windows Update then installs the Wi-Fi driver by itself.
+2. **Fix the clock.** **Settings > Time & language > Date & time**: turn on *Set time automatically* and press **Sync now**. A wrong date breaks secure downloads.
+3. **Run Windows Update**, including **Advanced options > Optional updates > Driver updates**, and restart.
+4. Samsung laptops: install **Samsung Update** from the Microsoft Store for the remaining drivers.
+5. Then run the install command above.
 
 What gets installed:
 
@@ -108,6 +124,7 @@ Use the phone's model number as the folder name, then press Enter in the tool. O
 
 | Problem | Fix |
 |---|---|
+| Install fails: *"The underlying connection was closed: An unexpected error occurred on a send"* | Set the PC clock (Settings > Time & language > Sync now), then use the `curl.exe` install command above. If that fails too, open https://github.com/Azclawd/galaxy-refurb in Edge: if it won't load, your network (some mobile-data content filters) is blocking GitHub, so try another Wi-Fi. |
 | "No phone found" | Use a data cable (not charge-only), try another USB port, check the Samsung driver is installed, and tap **Allow** on the phone. |
 | Shows `unauthorized` | Unlock the phone and tap **Allow**. Tick "Always allow". |
 | Can't see the phone in Download mode | Different cable/port; reinstall the Samsung driver; unplug and replug. |

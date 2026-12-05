@@ -32,7 +32,14 @@ function Install-GalaxyRefurb {
     function Say($m)  { Write-Host "==> $m" -ForegroundColor Cyan }
     function Good($m) { Write-Host "    OK  $m" -ForegroundColor Green }
     function Warn($m) { Write-Host "    !!  $m" -ForegroundColor Yellow }
-    function Get-File($url, $out) { Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing }
+    function Get-File($url, $out) {
+        # PowerShell 5.1's web stack fails on some fresh Windows installs ("An unexpected error occurred
+        # on a send"). curl.exe ships with Windows 10/11 and uses a different code path, so fall back to it.
+        try { Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing; return }
+        catch { Warn "PowerShell download failed ($($_.Exception.Message)); retrying with curl.exe" }
+        & curl.exe -fsSL --retry 3 -o $out $url
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out)) { throw "Download failed: $url (curl exit $LASTEXITCODE)" }
+    }
 
     if (-not [Environment]::Is64BitOperatingSystem) { throw 'Relist needs 64-bit Windows.' }
     New-Item -ItemType Directory -Force -Path $AppHome, $Tools, $Tmp | Out-Null
@@ -136,6 +143,7 @@ try { Install-GalaxyRefurb }
 catch {
     Write-Host ''
     Write-Host "INSTALL FAILED: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host 'Check your internet connection and run the same command again.' -ForegroundColor Red
+    Write-Host 'Check your internet connection and that the PC clock is right (Settings > Time & language > Sync now),' -ForegroundColor Red
+    Write-Host 'then run the same command again. See Troubleshooting in the README for the curl.exe install command.' -ForegroundColor Red
     if ($env:GALAXY_REFURB_NO_START) { exit 1 }   # CI: fail the job
 }
