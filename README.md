@@ -22,8 +22,10 @@ On the Windows 10/11 PC:
 2. Paste this line and press Enter:
 
 ```powershell
-irm https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1 | iex
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; irm https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1 | iex
 ```
+
+The first part switches PowerShell to TLS 1.2, which GitHub requires; without it a fresh Windows install can fail with "The underlying connection was closed: An unexpected error occurred on a send". If you still get that error, check the PC's date and time are correct (Settings > Time & language > Sync now).
 
 It takes about 2-5 minutes. It installs everything into `%LOCALAPPDATA%\GalaxyRefurb` and puts a **Relist** icon on your Desktop. To update later, run the same command again.
 

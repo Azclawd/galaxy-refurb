@@ -1,7 +1,7 @@
 # Relist installer for Windows 10/11.
 #
 # Run in PowerShell:
-#   irm https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1 | iex
+#   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; irm https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1 | iex
 #
 # Installs everything into %LOCALAPPDATA%\GalaxyRefurb (no admin rights needed):
 #   python\        private copy of Python (does not touch any other Python on the PC)

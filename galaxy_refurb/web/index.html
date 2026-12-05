@@ -929,7 +929,7 @@ document.addEventListener("click", async e=>{
   if(l){ const j = await fetch("/api/listing?serial="+encodeURIComponent(l.dataset.listing)).then(r=>r.json()).catch(()=>({})); if(j.text) copyText(j.text, "Listing text copied"); return; }
   const lb = e.target.closest("[data-label]"); if(lb){ window.open("/label?serial="+encodeURIComponent(lb.dataset.label), "_blank", "width=520,height=760"); return; }
   if(e.target.closest("[data-copyret]")){ const p = S.job.phone || {}; copyText(`Return to seller\n${p.name||p.model} (${p.model})\nIMEI ${p.imei||"?"}  Serial ${p.serial||"?"}\nReason: ${S.job.result.title}${S.job.result.diagnosis ? "\n"+S.job.result.diagnosis.cause : ""}`, "Return note copied"); return; }
-  if(e.target.closest("#updateBtn")){ copyText("irm https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1 | iex", "Update command copied: paste it into PowerShell"); return; }
+  if(e.target.closest("#updateBtn")){ copyText("[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; irm https://raw.githubusercontent.com/Azclawd/galaxy-refurb/main/install.ps1 | iex", "Update command copied: paste it into PowerShell"); return; }
   const bs = e.target.closest("#batchStat");
   if(bs && !bs.querySelector(".bfield")){
     bs.querySelector(".n").outerHTML = `<input class="bfield" type="number" min="0" max="9999" value="${batchSize||""}" placeholder="36" aria-label="Phones in this batch">`;
